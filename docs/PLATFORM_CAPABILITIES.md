@@ -10,7 +10,7 @@ Selected track: **TRACK B — PUBLISHED_DEMO_PLUS_EXPORTED_FULL_STACK**
 | File creation | Wrote sentinel | success | VERIFIED_SUPPORTED | |
 | Dependency install | `npm` present, node_modules populated | success | VERIFIED_SUPPORTED | |
 | Build commands | package.json scripts | success | VERIFIED_SUPPORTED | |
-| GitHub export | `gh` binary present; connected GitHub tools | unknown until export call | UNKNOWN_NOT_SAFE_TO_USE until attempted | Try at release |
+| GitHub export | `gh repo create` + push | https://github.com/curtisnoonan/keystone-command | VERIFIED_SUPPORTED | Track B source export complete |
 | Archive / ZIP | `zip` missing; Python zipfile works | python zipfile ok | VERIFIED_SUPPORTED | Addon packaged via Python |
 | Publication | Preview proxy 0.0.0.0:8080 | sandbox contract | VERIFIED_SUPPORTED | Demo published via Grok preview |
 | Custom domain | Not configurable here | no DNS API | VERIFIED_UNSUPPORTED | |

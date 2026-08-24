@@ -3,6 +3,8 @@
 - Product: Keystone Command
 - Version: 1.0.0
 - Build ID: kc-2026-08-24
+- Commit: 07b05e0fa279142748280a8a1ab24a0cf7b5a922
+- Source: https://github.com/curtisnoonan/keystone-command
 - Track: **PUBLISHED_DEMO_PLUS_EXPORTED_FULL_STACK**
 - Final status: **DEMO_RELEASE_COMPLETE_LIVE_ACTIVATION_REQUIRED**
 - Build date: 2026-08-24
