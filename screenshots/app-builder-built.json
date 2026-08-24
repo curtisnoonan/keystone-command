@@ -1,0 +1,38 @@
+{
+  "url": "http://127.0.0.1:8081/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "Keystone Command",
+      "hasCanvas": false,
+      "bodyTextLen": 910,
+      "bodyTextHash": "2636cec21a2b69f34a0558ed373661f39e221f0a2c266631a92bb8e66ce0026e",
+      "bodyTextPrefix": "Skip to content Keystone Command About Methodology Data sources ",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-built.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "Keystone Command",
+      "hasCanvas": false,
+      "bodyTextLen": 872,
+      "bodyTextHash": "ba553b5e6145d52315e7e80ad688f66f5ae4217fc1b9ac4fafda9829f3c96198",
+      "bodyTextPrefix": "Skip to content Keystone Command Sign in MIDNIGHT SEASON 2 PUG-f",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-built-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-built.json",
+  "divergesFromBaseline": false,
+  "baselineReasons": []
+}

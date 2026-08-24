@@ -1,0 +1,610 @@
+{
+  "schemaVersion": "1.0.0",
+  "internalSeasonKey": "midnight-season-2",
+  "officialDisplayName": "Midnight Season 2",
+  "expansion": "Midnight",
+  "contentUpdate": "Curse of Ula\u2019tek",
+  "patch": "12.1.0",
+  "supportedRegions": [
+    "us",
+    "eu",
+    "kr",
+    "tw",
+    "cn"
+  ],
+  "effective": {
+    "patchLiveUs": "2026-08-11",
+    "seasonLiveUs": "2026-08-18T15:00:00Z",
+    "seasonLiveEu": "2026-08-19T04:00:00Z",
+    "raidNormalHeroicMythicUsWeekOf": "2026-08-18",
+    "verification": "VERIFIED_LIVE_OFFICIAL"
+  },
+  "providerSeasonIds": {
+    "raiderio": {
+      "slug": "season-mn-2",
+      "shortName": "MN2",
+      "blizzardSeasonId": 18,
+      "expansionId": 11,
+      "status": "VERIFIED_PROVIDER_API",
+      "sourceUrl": "https://raider.io/api/v1/mythic-plus/static-data?expansion_id=11"
+    },
+    "blizzard": {
+      "seasonId": 18,
+      "status": "VERIFIED_PROVIDER_API",
+      "notes": "blizzard_season_id 18 returned by Raider.IO static data for season-mn-2. Direct Battle.net Game Data confirmation requires live credentials."
+    },
+    "warcraftlogs": {
+      "zoneName": "The Venomous Abyss",
+      "status": "UNVERIFIED_EXCLUDED",
+      "notes": "Warcraft Logs zone/encounter numeric IDs are resolved at runtime from the live GraphQL schema. Not hardcoded."
+    }
+  },
+  "isFinalSeasonClaim": {
+    "asserted": false,
+    "status": "UNVERIFIED_EXCLUDED",
+    "notes": "No official source confirms Midnight Season 2 is the expansion\u2019s final season. Claim omitted."
+  },
+  "dungeons": [
+    {
+      "key": "altar-of-fangs",
+      "name": "Altar of Fangs",
+      "shortName": "AOF",
+      "origin": "Midnight",
+      "patch": "12.1.0",
+      "raiderIoId": 16865,
+      "challengeModeId": 588,
+      "wowInstanceId": 2993,
+      "timerSeconds": 1800,
+      "numBosses": 3,
+      "slug": "altar-of-fangs",
+      "order": 1,
+      "verification": "VERIFIED_PROVIDER_API"
+    },
+    {
+      "key": "murder-row",
+      "name": "Murder Row",
+      "shortName": "MR",
+      "origin": "Midnight",
+      "patch": "12.0.0",
+      "raiderIoId": 16091,
+      "challengeModeId": 587,
+      "wowInstanceId": 2813,
+      "timerSeconds": 2040,
+      "numBosses": 4,
+      "slug": "murder-row",
+      "order": 2,
+      "verification": "VERIFIED_PROVIDER_API"
+    },
+    {
+      "key": "den-of-nalorakk",
+      "name": "Den of Nalorakk",
+      "shortName": "DON",
+      "origin": "Midnight",
+      "patch": "12.0.0",
+      "raiderIoId": 16368,
+      "challengeModeId": 586,
+      "wowInstanceId": 2825,
+      "timerSeconds": 1920,
+      "numBosses": 3,
+      "slug": "den-of-nalorakk",
+      "order": 3,
+      "verification": "VERIFIED_PROVIDER_API"
+    },
+    {
+      "key": "the-blinding-vale",
+      "name": "The Blinding Vale",
+      "shortName": "BV",
+      "origin": "Midnight",
+      "patch": "12.0.0",
+      "raiderIoId": 16359,
+      "challengeModeId": 584,
+      "wowInstanceId": 2859,
+      "timerSeconds": 1800,
+      "numBosses": 4,
+      "slug": "the-blinding-vale",
+      "order": 4,
+      "verification": "VERIFIED_PROVIDER_API"
+    },
+    {
+      "key": "voidscar-arena",
+      "name": "Voidscar Arena",
+      "shortName": "VSA",
+      "origin": "Midnight",
+      "patch": "12.0.0",
+      "raiderIoId": 16425,
+      "challengeModeId": 585,
+      "wowInstanceId": 2923,
+      "timerSeconds": 1800,
+      "numBosses": 3,
+      "slug": "voidscar-arena",
+      "order": 5,
+      "verification": "VERIFIED_PROVIDER_API"
+    },
+    {
+      "key": "kings-rest",
+      "name": "Kings' Rest",
+      "shortName": "KR",
+      "origin": "Battle for Azeroth",
+      "patch": "8.0",
+      "raiderIoId": 9526,
+      "challengeModeId": 249,
+      "wowInstanceId": 1762,
+      "timerSeconds": 1980,
+      "numBosses": 4,
+      "slug": "kings-rest",
+      "order": 6,
+      "verification": "VERIFIED_PROVIDER_API"
+    },
+    {
+      "key": "temple-of-sethraliss",
+      "name": "Temple of Sethraliss",
+      "shortName": "TOS",
+      "origin": "Battle for Azeroth",
+      "patch": "8.0",
+      "raiderIoId": 9527,
+      "challengeModeId": 250,
+      "wowInstanceId": 1877,
+      "timerSeconds": 1920,
+      "numBosses": 4,
+      "slug": "temple-of-sethraliss",
+      "order": 7,
+      "verification": "VERIFIED_PROVIDER_API"
+    },
+    {
+      "key": "ruby-life-pools",
+      "name": "Ruby Life Pools",
+      "shortName": "RLP",
+      "origin": "Dragonflight",
+      "patch": "10.0.2",
+      "raiderIoId": 14063,
+      "challengeModeId": 399,
+      "wowInstanceId": 2521,
+      "timerSeconds": 1680,
+      "numBosses": 3,
+      "slug": "ruby-life-pools",
+      "order": 8,
+      "verification": "VERIFIED_PROVIDER_API"
+    }
+  ],
+  "raid": {
+    "key": "the-venomous-abyss",
+    "name": "The Venomous Abyss",
+    "shortName": "VA",
+    "location": "The Coiled Isle",
+    "level": 90,
+    "bossCount": 8,
+    "difficulties": [
+      "raid-finder",
+      "normal",
+      "heroic",
+      "mythic",
+      "story"
+    ],
+    "raidFinderMinimumItemLevel": 273,
+    "raidFinderMinimumItemLevelStatus": "VERIFIED_LIVE_OFFICIAL",
+    "raiderIoId": 16915,
+    "slug": "the-venomous-abyss",
+    "sourceUrl": "https://worldofwarcraft.blizzard.com/news/24294062",
+    "verification": "VERIFIED_LIVE_OFFICIAL",
+    "lfrWings": [
+      {
+        "key": "the-soulcoilers",
+        "name": "The Soulcoilers",
+        "weekOf": "2026-08-18",
+        "encounters": [
+          "nekzali-the-soulcoiler",
+          "the-twin-fangs"
+        ]
+      },
+      {
+        "key": "the-essence-of-venom",
+        "name": "The Essence of Venom",
+        "weekOf": "2026-08-25",
+        "encounters": [
+          "entombed-sentinels",
+          "vashnik-the-malignant"
+        ]
+      },
+      {
+        "key": "the-serpent-warren",
+        "name": "The Serpent Warren",
+        "weekOf": "2026-09-01",
+        "encounters": [
+          "the-lost-explorers",
+          "sszorak"
+        ]
+      },
+      {
+        "key": "the-tomb-of-ulatek",
+        "name": "The Tomb of Ula\u2019tek",
+        "weekOf": "2026-09-08",
+        "encounters": [
+          "the-coiled-altar",
+          "ulatek"
+        ]
+      }
+    ],
+    "encounters": [
+      {
+        "order": 1,
+        "key": "nekzali-the-soulcoiler",
+        "name": "Nek'zali the Soulcoiler",
+        "raiderIoEncounterId": 197163,
+        "verification": "VERIFIED_PROVIDER_API"
+      },
+      {
+        "order": 2,
+        "key": "entombed-sentinels",
+        "name": "Entombed Sentinels",
+        "raiderIoEncounterId": 197164,
+        "verification": "VERIFIED_PROVIDER_API"
+      },
+      {
+        "order": 3,
+        "key": "the-lost-explorers",
+        "name": "The Lost Explorers",
+        "raiderIoEncounterId": 197166,
+        "verification": "VERIFIED_PROVIDER_API"
+      },
+      {
+        "order": 4,
+        "key": "vashnik-the-malignant",
+        "name": "Vashnik the Malignant",
+        "raiderIoEncounterId": 197165,
+        "verification": "VERIFIED_PROVIDER_API"
+      },
+      {
+        "order": 5,
+        "key": "sszorak",
+        "name": "Sszorak",
+        "raiderIoEncounterId": 197167,
+        "verification": "VERIFIED_PROVIDER_API"
+      },
+      {
+        "order": 6,
+        "key": "the-twin-fangs",
+        "name": "The Twin Fangs",
+        "raiderIoEncounterId": 197168,
+        "verification": "VERIFIED_PROVIDER_API"
+      },
+      {
+        "order": 7,
+        "key": "the-coiled-altar",
+        "name": "The Coiled Altar",
+        "raiderIoEncounterId": 197169,
+        "verification": "VERIFIED_PROVIDER_API"
+      },
+      {
+        "order": 8,
+        "key": "ulatek",
+        "name": "Ula'tek",
+        "raiderIoEncounterId": 197170,
+        "verification": "VERIFIED_PROVIDER_API"
+      }
+    ]
+  },
+  "milestones": [
+    {
+      "rating": 1500,
+      "key": "keystone-conqueror",
+      "name": "Midnight Keystone Conqueror: Season 2",
+      "reward": "Title: the Venomous",
+      "status": "VERIFIED_LIVE_OFFICIAL",
+      "sourceUrl": "https://worldofwarcraft.blizzard.com/news/24294369/midnight-season-2-is-now-live"
+    },
+    {
+      "rating": 2000,
+      "key": "keystone-master",
+      "name": "Midnight Keystone Master: Season 2",
+      "reward": "Mount: Breath of Blight",
+      "status": "VERIFIED_LIVE_OFFICIAL",
+      "sourceUrl": "https://worldofwarcraft.blizzard.com/news/24294369/midnight-season-2-is-now-live"
+    },
+    {
+      "rating": 2500,
+      "key": "keystone-hero",
+      "name": "Midnight Keystone Hero: Season 2",
+      "reward": "Seasonal Keystone Hero feat of strength",
+      "status": "SECONDARY_SOURCE_ONLY",
+      "notes": "Official S2 news listed 1500/2000/3000 and regional titles. Keystone Hero at 2500 is the established seasonal feat (S1 achievement 61257 on Wowhead) and is listed on Wowhead\u2019s S2 M+ rewards guide. Reward itemization not taken from Blizzard\u2019s S2 news post."
+    },
+    {
+      "rating": 3000,
+      "key": "keystone-legend",
+      "name": "Midnight Keystone Legend: Season 2",
+      "reward": "Mount: Breath of Ruin",
+      "status": "VERIFIED_LIVE_OFFICIAL",
+      "sourceUrl": "https://worldofwarcraft.blizzard.com/news/24294369/midnight-season-2-is-now-live"
+    },
+    {
+      "rating": null,
+      "key": "venomous-champion",
+      "name": "Venomous Champion: Midnight Season 2",
+      "reward": "End the season in the regional top 1%",
+      "kind": "regional-cutoff",
+      "status": "VERIFIED_LIVE_OFFICIAL",
+      "sourceUrl": "https://worldofwarcraft.blizzard.com/news/24294369/midnight-season-2-is-now-live"
+    },
+    {
+      "rating": null,
+      "key": "venomous-hero",
+      "name": "Venomous Hero: Midnight Season 2",
+      "reward": "Title: the Venomous Hero \u2014 regional top 0.1%",
+      "kind": "regional-cutoff",
+      "status": "VERIFIED_LIVE_OFFICIAL",
+      "sourceUrl": "https://worldofwarcraft.blizzard.com/news/24294369/midnight-season-2-is-now-live"
+    }
+  ],
+  "upgradeTracks": [
+    {
+      "key": "adventurer",
+      "name": "Adventurer",
+      "crest": "Adventurer Mistcrest",
+      "crestCurrencyId": 3442,
+      "ranks": 6,
+      "crestCostPerRank": 20,
+      "crestCostStatus": "SECONDARY_SOURCE_ONLY",
+      "sourceUrl": "https://www.wowhead.com/guide/midnight/item-level-gear-upgrades-dawncrests"
+    },
+    {
+      "key": "veteran",
+      "name": "Veteran",
+      "crest": "Veteran Mistcrest",
+      "crestCurrencyId": 3443,
+      "ranks": 6,
+      "crestCostPerRank": 20,
+      "crestCostStatus": "SECONDARY_SOURCE_ONLY",
+      "sourceUrl": "https://www.wowhead.com/guide/midnight/item-level-gear-upgrades-dawncrests"
+    },
+    {
+      "key": "champion",
+      "name": "Champion",
+      "crest": "Champion Mistcrest",
+      "crestCurrencyId": 3444,
+      "ranks": 6,
+      "crestCostPerRank": 20,
+      "crestCostStatus": "SECONDARY_SOURCE_ONLY",
+      "sourceUrl": "https://www.wowhead.com/guide/midnight/item-level-gear-upgrades-dawncrests"
+    },
+    {
+      "key": "hero",
+      "name": "Hero",
+      "crest": "Hero Mistcrest",
+      "crestCurrencyId": 3445,
+      "ranks": 6,
+      "crestCostPerRank": 20,
+      "crestCostStatus": "SECONDARY_SOURCE_ONLY",
+      "sourceUrl": "https://www.wowhead.com/guide/midnight/item-level-gear-upgrades-dawncrests"
+    },
+    {
+      "key": "myth",
+      "name": "Myth",
+      "crest": "Myth Mistcrest",
+      "crestCurrencyId": 3446,
+      "ranks": 6,
+      "crestCostPerRank": 20,
+      "crestCostStatus": "SECONDARY_SOURCE_ONLY",
+      "sourceUrl": "https://www.wowhead.com/guide/midnight/item-level-gear-upgrades-dawncrests"
+    }
+  ],
+  "mistcrestTypes": [
+    {
+      "key": "adventurer",
+      "name": "Adventurer Mistcrest",
+      "currencyId": 3442,
+      "status": "SECONDARY_SOURCE_ONLY"
+    },
+    {
+      "key": "veteran",
+      "name": "Veteran Mistcrest",
+      "currencyId": 3443,
+      "status": "SECONDARY_SOURCE_ONLY"
+    },
+    {
+      "key": "champion",
+      "name": "Champion Mistcrest",
+      "currencyId": 3444,
+      "status": "SECONDARY_SOURCE_ONLY"
+    },
+    {
+      "key": "hero",
+      "name": "Hero Mistcrest",
+      "currencyId": 3445,
+      "status": "SECONDARY_SOURCE_ONLY"
+    },
+    {
+      "key": "myth",
+      "name": "Myth Mistcrest",
+      "currencyId": 3446,
+      "status": "SECONDARY_SOURCE_ONLY"
+    }
+  ],
+  "greatVault": {
+    "mythicPlusSlots": [
+      1,
+      4,
+      8
+    ],
+    "mythicPlusSlotsStatus": "SECONDARY_SOURCE_ONLY",
+    "notes": "Slot counts 1/4/8 are the established Great Vault dungeon-row structure. Addon import is the source of truth for a character\u2019s actual choices. Do not invent unopened choices.",
+    "raidCountsTowardVault": true,
+    "lairCountsTowardRaidRow": true,
+    "lairNote": "Wowhead S2 overview: defeating The Tidebound Grotto Lair boss counts towards the Raids section of the Great Vault (SECONDARY_SOURCE_ONLY)."
+  },
+  "mythicPlusEndOfDungeonIlvl": {
+    "status": "SECONDARY_SOURCE_ONLY",
+    "sourceUrl": "https://www.wowhead.com/guide/midnight/season-mythic-plus-rewards-loot-drops-mounts-achievements",
+    "updated": "2026-08-09",
+    "byKey": {
+      "2": 295,
+      "3": 295,
+      "4": 298,
+      "5": 302,
+      "6": 305,
+      "7": 305,
+      "8": 308,
+      "9": 308,
+      "10": 311,
+      "11": 311,
+      "12": 311
+    }
+  },
+  "mythicPlusVaultIlvl": {
+    "status": "SECONDARY_SOURCE_ONLY",
+    "sourceUrl": "https://www.wowhead.com/guide/midnight/season-mythic-plus-rewards-loot-drops-mounts-achievements",
+    "updated": "2026-08-09",
+    "byKey": {
+      "2": {
+        "ilvl": 305,
+        "track": "hero",
+        "rank": 1
+      },
+      "3": {
+        "ilvl": 305,
+        "track": "hero",
+        "rank": 1
+      },
+      "4": {
+        "ilvl": 308,
+        "track": "hero",
+        "rank": 2
+      },
+      "5": {
+        "ilvl": 308,
+        "track": "hero",
+        "rank": 2
+      },
+      "6": {
+        "ilvl": 311,
+        "track": "hero",
+        "rank": 3
+      },
+      "7": {
+        "ilvl": 315,
+        "track": "hero",
+        "rank": 4
+      },
+      "8": {
+        "ilvl": 315,
+        "track": "hero",
+        "rank": 4
+      },
+      "9": {
+        "ilvl": 315,
+        "track": "hero",
+        "rank": 4
+      },
+      "10": {
+        "ilvl": 318,
+        "track": "myth",
+        "rank": 1
+      },
+      "11": {
+        "ilvl": 318,
+        "track": "myth",
+        "rank": 1
+      },
+      "12": {
+        "ilvl": 318,
+        "track": "myth",
+        "rank": 1
+      }
+    }
+  },
+  "crestByKey": {
+    "status": "SECONDARY_SOURCE_ONLY",
+    "sourceUrl": "https://www.wowhead.com/guide/midnight/season-mythic-plus-rewards-loot-drops-mounts-achievements",
+    "byKey": {
+      "2": "champion",
+      "3": "champion",
+      "4": "hero",
+      "5": "hero",
+      "6": "hero",
+      "7": "hero",
+      "8": "hero",
+      "9": "myth",
+      "10": "myth",
+      "11": "myth",
+      "12": "myth"
+    }
+  },
+  "officialMythic0ItemLevel": {
+    "ilvl": 292,
+    "status": "VERIFIED_LIVE_OFFICIAL",
+    "notes": "Official S2 news: Mythic 0 drops 292 item level gear (week of August 11)."
+  },
+  "craftingAndCatalyst": {
+    "status": "SECONDARY_SOURCE_ONLY",
+    "notes": "Class-set catalyst inheritance of secondaries and cantrips described on Wowhead S2 overview. Exact catalyst item IDs excluded until Battle.net Game Data confirmation."
+  },
+  "resetRules": {
+    "us": {
+      "weekday": "Tuesday",
+      "time": "15:00:00Z",
+      "status": "VERIFIED_PROVIDER_API",
+      "notes": "US period boundary from Raider.IO /api/v1/periods current.start 2026-08-18T15:00:00.000Z"
+    },
+    "eu": {
+      "weekday": "Wednesday",
+      "time": "04:00:00Z",
+      "status": "VERIFIED_PROVIDER_API"
+    },
+    "kr": {
+      "time": "23:00:00Z",
+      "status": "VERIFIED_PROVIDER_API"
+    },
+    "tw": {
+      "time": "23:00:00Z",
+      "status": "VERIFIED_PROVIDER_API"
+    },
+    "cn": {
+      "time": "23:00:00Z",
+      "status": "VERIFIED_PROVIDER_API"
+    }
+  },
+  "sources": [
+    {
+      "title": "Midnight Season 2 is Now Live!",
+      "type": "official-blizzard-news",
+      "url": "https://worldofwarcraft.blizzard.com/news/24294369/midnight-season-2-is-now-live",
+      "status": "VERIFIED_LIVE_OFFICIAL"
+    },
+    {
+      "title": "Curse of Ula\u2019tek: The Venomous Abyss Raid Now Live!",
+      "type": "official-blizzard-news",
+      "url": "https://worldofwarcraft.blizzard.com/news/24294062",
+      "status": "VERIFIED_LIVE_OFFICIAL"
+    },
+    {
+      "title": "Raider.IO mythic-plus static-data expansion_id=11",
+      "type": "provider-api",
+      "url": "https://raider.io/api/v1/mythic-plus/static-data?expansion_id=11",
+      "status": "VERIFIED_PROVIDER_API"
+    },
+    {
+      "title": "Raider.IO raiding static-data expansion_id=11",
+      "type": "provider-api",
+      "url": "https://raider.io/api/v1/raiding/static-data?expansion_id=11",
+      "status": "VERIFIED_PROVIDER_API"
+    },
+    {
+      "title": "Raider.IO periods",
+      "type": "provider-api",
+      "url": "https://raider.io/api/v1/periods",
+      "status": "VERIFIED_PROVIDER_API"
+    },
+    {
+      "title": "Item Level Upgrade System for Midnight: Mistcrests",
+      "type": "secondary-wowhead-guide",
+      "url": "https://www.wowhead.com/guide/midnight/item-level-gear-upgrades-dawncrests",
+      "status": "SECONDARY_SOURCE_ONLY"
+    }
+  ],
+  "verificationTimestamp": "2026-08-24T23:20:00Z",
+  "notes": [
+    "Encounter order follows Raider.IO raid static-data (matches official S2 expected baseline). LFR wing groupings follow official Blizzard news and differ from linear encounter order (Twin Fangs is LFR wing 1 with Nek'zali).",
+    "Upgrade crest costs and exact track item-level tables are secondary; live recommendation copy must not present them as Battle.net facts.",
+    "Warcraft Logs encounter IDs are not hardcoded; adapters resolve them from the live GraphQL schema."
+  ],
+  "contentHash": "sha256:6bd81574b7cebf9bbe248dde30fbe8be920acab6361e24f73c0c480c1c58c451"
+}

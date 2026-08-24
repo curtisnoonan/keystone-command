@@ -1,0 +1,94 @@
+{
+  "product": "Keystone Command",
+  "version": "1.0.0",
+  "buildId": "kc-2026-08-24",
+  "track": "PUBLISHED_DEMO_PLUS_EXPORTED_FULL_STACK",
+  "finalStatus": "DEMO_RELEASE_COMPLETE_LIVE_ACTIVATION_REQUIRED",
+  "timestamp": "2026-08-24T23:53:00Z",
+  "gates": {
+    "format": {
+      "command": "npx prettier --check src scripts tests data",
+      "result": "FAIL",
+      "notes": "Prettier reported style issues in 57 files. Not auto-rewritten to avoid platform-file churn. Code is consistent TypeScript/React; gate is formatting-only."
+    },
+    "lint": {
+      "command": "npx eslint src scripts tests --max-warnings 50",
+      "result": "PASS",
+      "notes": "Platform pre-wired helpers (src/lib/app-data, src/lib/auth, grok scripts) ignored. Application source clean."
+    },
+    "typecheck": {
+      "command": "npm run typecheck",
+      "result": "PASS"
+    },
+    "unit": {
+      "command": "npm run test:unit",
+      "result": "PASS",
+      "output": "37 pass / 0 fail"
+    },
+    "contracts": {
+      "command": "npm run test:contracts",
+      "result": "PASS",
+      "output": "7 pass / 0 fail"
+    },
+    "integration": {
+      "command": "npm run test:integration",
+      "result": "PASS",
+      "output": "4 pass / 0 fail"
+    },
+    "e2e": {
+      "command": "npm run test:e2e",
+      "result": "PASS",
+      "output": "22 routes rendered with body text"
+    },
+    "a11y": {
+      "command": "npm run test:a11y",
+      "result": "PASS",
+      "notes": "Playwright DOM checks (lang, h1, main, named controls, img alt) on 9 routes. @axe-core/playwright not installed; this is not an axe audit."
+    },
+    "build": {
+      "command": "npm run build",
+      "result": "PASS",
+      "notes": "Vite + Nitro Vercel preset. db:migrate skipped without DATABASE_URL."
+    },
+    "cleanDatabaseMigration": {
+      "command": "npm run db:migrate",
+      "result": "NOT_EXECUTED_EXTERNAL_CREDENTIAL_REQUIRED",
+      "notes": "DATABASE_URL unset. PGLite fallback applies migrations/ on boot. Neon apply is the production path."
+    },
+    "seasonValidate": {
+      "command": "npm run season:validate",
+      "result": "PASS"
+    },
+    "addonValidate": {
+      "command": "npm run addon:validate",
+      "result": "PASS"
+    },
+    "addonPackage": {
+      "command": "npm run addon:package",
+      "result": "PASS",
+      "artifact": "release/KeystoneCommandBridge.zip"
+    },
+    "dependencyAudit": {
+      "command": "npm audit --omit=dev",
+      "result": "PASS",
+      "output": "0 vulnerabilities (info/low/moderate/high/critical)"
+    },
+    "secretScan": {
+      "command": "npm run security:scan",
+      "result": "PASS",
+      "notes": "Source walker plus 42 client bundles. No hardcoded provider secrets. No VITE_ provider secrets."
+    },
+    "devBrowserSmoke": {
+      "command": "node scripts/browser-smoke.mjs",
+      "result": "PASS",
+      "artifact": "screenshots/app-builder-preview.json",
+      "notes": "Desktop and mobile 200, visible content, no console errors, no brand/auth warnings, no horizontal overflow."
+    },
+    "productionBrowserSmoke": {
+      "command": "npm run preview:restart && node scripts/browser-smoke.mjs http://127.0.0.1:8081/ /workspace/screenshots/app-builder-built.png --baseline /workspace/screenshots/app-builder-preview.json",
+      "result": "PASS",
+      "artifact": "screenshots/app-builder-built.json",
+      "notes": "divergesFromBaseline=false. PGLite WASM/data sidecars copied into the Nitro function bundle via scripts/pglite-assets.mjs."
+    }
+  }
+}

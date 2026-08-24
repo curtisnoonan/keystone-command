@@ -1,0 +1,8 @@
+{
+  "id": 2,
+  "name": "Nyxara",
+  "realm": { "slug": "area-52", "name": "Area 52" },
+  "character_class": { "name": "Druid", "id": 11 },
+  "level": 90,
+  "guild": null
+}

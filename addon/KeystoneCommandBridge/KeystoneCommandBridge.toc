@@ -1,0 +1,14 @@
+## Interface: 120100
+## Title: Keystone Command Bridge
+## Notes: Free, source-visible export/import bridge for Keystone Command. No automation. No network.
+## Author: Keystone Command
+## Version: 1.0.0
+## SavedVariables: KeystoneCommandBridgeDB
+## DefaultState: enabled
+## X-License: MIT
+## X-Website: https://github.com/
+
+Core.lua
+Export.lua
+Import.lua
+UI.lua
