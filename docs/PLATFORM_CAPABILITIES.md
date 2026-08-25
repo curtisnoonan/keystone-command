@@ -32,26 +32,26 @@ A client-bundle scan still runs: provider secret **values** must not appear in s
 
 ## Capability table
 
-| Capability | Evidence | Result |
-| --- | --- | --- |
-| Source workspace | `/workspace` TanStack Start | VERIFIED_SUPPORTED |
-| Git | `hardening/keystone-command-1.0.1` → `origin` Keystone Command | VERIFIED_SUPPORTED |
-| Server execution | `createServerFn`, `/api/health`, OAuth routes | VERIFIED_SUPPORTED |
-| Secret documentation | Official article mentions Secrets; no isolation guarantee | UNKNOWN_NOT_SAFE_TO_USE |
-| Sentinel isolation test | No plantable secret store | NOT_EXECUTED_PLATFORM_UNSUPPORTED |
-| Proven secret isolation | Health `isolationProven: false`. OAuth disabled | NOT_PROVEN |
-| OAuth callback execution | Start/exchange/disconnect/encrypt/persist source complete; live exchange off | Source complete; live blocked |
-| Durable database | Neon when `DATABASE_URL` set | `NOT_EXECUTED_EXTERNAL_CREDENTIAL_REQUIRED` |
-| Ephemeral demo database | PGLite. Health: DEGRADED `pglite-ephemeral` | VERIFIED_SUPPORTED |
-| Background jobs | `sync_jobs` table only | VERIFIED_UNSUPPORTED as a queue |
-| Browser testing | Playwright | VERIFIED_SUPPORTED |
-| Automated accessibility | `@axe-core/playwright` | VERIFIED_SUPPORTED |
-| Visual capture | `scripts/visual.mjs` | VERIFIED_SUPPORTED |
-| Lua static parsing | `luaparse` | VERIFIED_SUPPORTED |
-| Lua runtime | `lua` binary absent | `NOT_EXECUTED_PLATFORM_UNSUPPORTED` |
-| ZIP generation | Python zipfile | VERIFIED_SUPPORTED |
-| Publication | Grok preview on the app host | VERIFIED_SUPPORTED |
-| GitHub export | https://github.com/curtisnoonan/keystone-command | VERIFIED_SUPPORTED |
-| Raider.IO public static-data | `scripts/raiderio-smoke.mjs` against expansion_id=11 | LIVE_STATIC_DATA_VERIFIED (`season-mn-2`) |
+| Capability                   | Evidence                                                                     | Result                                      |
+| ---------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------- |
+| Source workspace             | `/workspace` TanStack Start                                                  | VERIFIED_SUPPORTED                          |
+| Git                          | `hardening/keystone-command-1.0.1` → `origin` Keystone Command               | VERIFIED_SUPPORTED                          |
+| Server execution             | `createServerFn`, `/api/health`, OAuth routes                                | VERIFIED_SUPPORTED                          |
+| Secret documentation         | Official article mentions Secrets; no isolation guarantee                    | UNKNOWN_NOT_SAFE_TO_USE                     |
+| Sentinel isolation test      | No plantable secret store                                                    | NOT_EXECUTED_PLATFORM_UNSUPPORTED           |
+| Proven secret isolation      | Health `isolationProven: false`. OAuth disabled                              | NOT_PROVEN                                  |
+| OAuth callback execution     | Start/exchange/disconnect/encrypt/persist source complete; live exchange off | Source complete; live blocked               |
+| Durable database             | Neon when `DATABASE_URL` set                                                 | `NOT_EXECUTED_EXTERNAL_CREDENTIAL_REQUIRED` |
+| Ephemeral demo database      | PGLite. Health: DEGRADED `pglite-ephemeral`                                  | VERIFIED_SUPPORTED                          |
+| Background jobs              | `sync_jobs` table only                                                       | VERIFIED_UNSUPPORTED as a queue             |
+| Browser testing              | Playwright                                                                   | VERIFIED_SUPPORTED                          |
+| Automated accessibility      | `@axe-core/playwright`                                                       | VERIFIED_SUPPORTED                          |
+| Visual capture               | `scripts/visual.mjs`                                                         | VERIFIED_SUPPORTED                          |
+| Lua static parsing           | `luaparse`                                                                   | VERIFIED_SUPPORTED                          |
+| Lua runtime                  | `lua` binary absent                                                          | `NOT_EXECUTED_PLATFORM_UNSUPPORTED`         |
+| ZIP generation               | Python zipfile                                                               | VERIFIED_SUPPORTED                          |
+| Publication                  | Grok preview on the app host                                                 | VERIFIED_SUPPORTED                          |
+| GitHub export                | https://github.com/curtisnoonan/keystone-command                             | VERIFIED_SUPPORTED                          |
+| Raider.IO public static-data | `scripts/raiderio-smoke.mjs` against expansion_id=11                         | LIVE_STATIC_DATA_VERIFIED (`season-mn-2`)   |
 
 Track A is forbidden while secret isolation is unproven. Track B. OAuth disabled.

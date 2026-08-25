@@ -11,26 +11,6 @@ export async function evaluateHealth() {
   const cfg = publicConfigStatus();
   const addonZip = join(process.cwd(), "release/KeystoneCommandBridge.zip");
 
-  let raiderio: HealthComponent = "UNKNOWN";
-  let raiderioLive: "LIVE_STATIC_DATA_VERIFIED" | "FAILED" | "UNKNOWN" = "UNKNOWN";
-  try {
-    const { fetchRaiderIoStaticData } = await import("@/lib/providers/raiderio/adapter.server");
-    const smoke = await fetchRaiderIoStaticData();
-    if (smoke.ok && smoke.data.seasons?.some((s) => s.slug === "season-mn-2")) {
-      raiderio = "HEALTHY";
-      raiderioLive = "LIVE_STATIC_DATA_VERIFIED";
-    } else if (smoke.ok) {
-      raiderio = "DEGRADED";
-      raiderioLive = "LIVE_STATIC_DATA_VERIFIED";
-    } else {
-      raiderio = "UNAVAILABLE";
-      raiderioLive = "FAILED";
-    }
-  } catch {
-    raiderio = "UNAVAILABLE";
-    raiderioLive = "FAILED";
-  }
-
   return {
     product: release.product,
     version: release.version,
@@ -51,7 +31,7 @@ export async function evaluateHealth() {
       blizzard: cfg.blizzardConfigured
         ? ("ACTIVATION_REQUIRED" as HealthComponent)
         : ("UNCONFIGURED" as HealthComponent),
-      raiderio,
+      raiderio: "UNKNOWN" as HealthComponent,
       warcraftlogs: cfg.warcraftLogsConfigured
         ? ("ACTIVATION_REQUIRED" as HealthComponent)
         : ("UNCONFIGURED" as HealthComponent),
@@ -65,12 +45,15 @@ export async function evaluateHealth() {
     },
     providers: {
       blizzard: cfg.blizzardConfigured ? "configured-oauth-disabled" : "missing-credentials",
-      raiderio: raiderioLive,
+      raiderio: "public-api",
       warcraftlogs: cfg.warcraftLogsConfigured
         ? "configured-oauth-disabled"
         : "missing-credentials",
     },
     isolationProven: cfg.isolationProven,
     oauthLive: cfg.oauthLive,
+    notes: {
+      raiderioLiveStatic: "probed by scripts/raiderio-smoke.mjs, not on the health hot path",
+    },
   };
 }

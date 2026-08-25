@@ -9,7 +9,9 @@ coverage
 dist
 artifacts
 src/routeTree.gen.ts
-release/*.zip
+release/*.json
+release/SHA256SUMS
+release/addon-package.txt
 release/evidence
 *.png
 *.jpg

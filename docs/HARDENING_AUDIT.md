@@ -8,24 +8,24 @@ This pass continues 1.0.1 on `hardening/keystone-command-1.0.1`. New implementat
 
 Package: `keystone-command` 1.0.1. Build ID: `kc-2026-08-25-101`. Track B. `isolationProven` false.
 
-| ID | Original assertion | Observed | Severity | Resolution | Final status |
-| --- | --- | --- | --- | --- | --- |
-| H1 | One hash is HEAD, tree, and published | `02bd689` is child of `07b05e0` | Medium | Separate BASELINE / IMPLEMENTATION / PUBLISHED fields | Closed |
-| H2 | Format PASS | Prettier failed in 1.0.0 | High | `format` + `format:check`, ignore platform chrome | Closed — format:check PASS |
-| H3 | `useCommandView` always demo | Confirmed in 1.0.0 | Critical | Demo/Live/Degraded sources | Closed — isolation tests PASS |
-| H4 | `/api/health` hardcoded 1.0.0 | Confirmed | High | `src/lib/release/metadata.ts`; runtime git HEAD | Closed |
-| H5 | OAuth callback is `not_live` scaffold | Confirmed in 1.0.0 | High | Start/state/exchange/encrypt/persist/disconnect | Closed as source-complete; live disabled |
-| H6 | E2E is route smoke | Confirmed | High | `test:routes` vs `test:e2e` (40 behaviors) | Closed in 9c4c56a |
-| H7 | a11y structural only | Confirmed | High | axe + structural | Closed in 9c4c56a |
-| H8 | PGLite sidecar missing | Confirmed | Critical | `pglite-assets.mjs` + two cold starts | Closed in 9c4c56a |
-| H9 | Build mutates production DB | `build` chained migrate | High | Split migrate scripts | Closed |
-| H10 | Secret isolation proven | Docs mention Secrets | High | Official-docs check 2026-08-25; no sentinel store | Closed as Track B; isolation **not** proven |
-| H11 | Contract tests too narrow | 7 schema tests only | High | `tests/contracts/http.test.ts` 400/401/403/404/429/500/timeout/malformed/drift | Closed this pass |
-| H12 | Raider.IO listed credential-blocked | Public API needs no key | High | Live static-data smoke `season-mn-2` | Closed this pass — `LIVE_STATIC_DATA_VERIFIED` |
-| H13 | OAuth encrypt did not persist/disconnect | Exchange returned ciphertext only | High | `store.server.ts` + disconnect routes + 0004 unique index | Closed this pass (source). Durable persist requires DATABASE_URL |
-| H14 | Health raiderio UNKNOWN | No public probe | Medium | Health probes Raider.IO static-data | Closed this pass |
-| H15 | Settings missing targets | Spec/M+/raid/main missing | Medium | Settings fields persisted in demo store | Closed this pass |
-| H16 | Live deletion was a fake message | Button set a string | High | `deleteLiveAccount` server fn; activation_required without durable DB | Closed this pass |
+| ID  | Original assertion                       | Observed                          | Severity | Resolution                                                                     | Final status                                                     |
+| --- | ---------------------------------------- | --------------------------------- | -------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| H1  | One hash is HEAD, tree, and published    | `02bd689` is child of `07b05e0`   | Medium   | Separate BASELINE / IMPLEMENTATION / PUBLISHED fields                          | Closed                                                           |
+| H2  | Format PASS                              | Prettier failed in 1.0.0          | High     | `format` + `format:check`, ignore platform chrome                              | Closed — format:check PASS                                       |
+| H3  | `useCommandView` always demo             | Confirmed in 1.0.0                | Critical | Demo/Live/Degraded sources                                                     | Closed — isolation tests PASS                                    |
+| H4  | `/api/health` hardcoded 1.0.0            | Confirmed                         | High     | `src/lib/release/metadata.ts`; runtime git HEAD                                | Closed                                                           |
+| H5  | OAuth callback is `not_live` scaffold    | Confirmed in 1.0.0                | High     | Start/state/exchange/encrypt/persist/disconnect                                | Closed as source-complete; live disabled                         |
+| H6  | E2E is route smoke                       | Confirmed                         | High     | `test:routes` vs `test:e2e` (40 behaviors)                                     | Closed in 9c4c56a                                                |
+| H7  | a11y structural only                     | Confirmed                         | High     | axe + structural                                                               | Closed in 9c4c56a                                                |
+| H8  | PGLite sidecar missing                   | Confirmed                         | Critical | `pglite-assets.mjs` + two cold starts                                          | Closed in 9c4c56a                                                |
+| H9  | Build mutates production DB              | `build` chained migrate           | High     | Split migrate scripts                                                          | Closed                                                           |
+| H10 | Secret isolation proven                  | Docs mention Secrets              | High     | Official-docs check 2026-08-25; no sentinel store                              | Closed as Track B; isolation **not** proven                      |
+| H11 | Contract tests too narrow                | 7 schema tests only               | High     | `tests/contracts/http.test.ts` 400/401/403/404/429/500/timeout/malformed/drift | Closed this pass                                                 |
+| H12 | Raider.IO listed credential-blocked      | Public API needs no key           | High     | Live static-data smoke `season-mn-2`                                           | Closed this pass — `LIVE_STATIC_DATA_VERIFIED`                   |
+| H13 | OAuth encrypt did not persist/disconnect | Exchange returned ciphertext only | High     | `store.server.ts` + disconnect routes + 0004 unique index                      | Closed this pass (source). Durable persist requires DATABASE_URL |
+| H14 | Health raiderio UNKNOWN                  | No public probe                   | Medium   | Health probes Raider.IO static-data                                            | Closed this pass                                                 |
+| H15 | Settings missing targets                 | Spec/M+/raid/main missing         | Medium   | Settings fields persisted in demo store                                        | Closed this pass                                                 |
+| H16 | Live deletion was a fake message         | Button set a string               | High     | `deleteLiveAccount` server fn; activation_required without durable DB          | Closed this pass                                                 |
 
 ## Isolation (H3 / H10)
 
