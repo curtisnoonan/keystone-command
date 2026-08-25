@@ -44,4 +44,4 @@ Public unauthenticated static-data request succeeded this session:
 
 `createServerFn` + `authMiddleware` in `src/lib/server/account.ts` was statically imported from `src/routes/app/data-export.tsx`. Combined with `node:child_process` git lookups in `src/lib/release/metadata.ts`, the production server failed first-request with `SyntaxError: Export 'ssr_exports' is not defined`.
 
-Repair: metadata is env-only; live deletion is `POST /api/account/delete` with dynamic server imports; the client only `fetch`es. Health does not call Raider.IO (2s waitForHealth window). Dedicated gate: `scripts/raiderio-smoke.mjs`.
+Repair: metadata is env-only; live deletion is `POST /api/account/delete` with dynamic server imports; the client only `fetch`es. Remaining client-imported `createServerFn` modules (`lookupArmory`, `getHealth`, `getProviderStatus`) were converted to `/api/armory/lookup`, `/api/health`, and `/api/providers/status`. Health does not call Raider.IO (2s waitForHealth window). Dedicated gate: `scripts/raiderio-smoke.mjs`. `scripts/serve-preview.mjs` prepends `node_modules/.bin` to PATH so cold-start does not depend on an `npm`-injected PATH.

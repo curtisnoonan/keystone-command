@@ -34,7 +34,9 @@ import { Route as AppRaidRouteImport } from './routes/app/raid'
 import { Route as AppSettingsRouteImport } from './routes/app/settings'
 import { Route as AppWeeklyRouteImport } from './routes/app/weekly'
 import { Route as ApiAccountDeleteRouteImport } from './routes/api/account/delete'
+import { Route as ApiArmoryLookupRouteImport } from './routes/api/armory/lookup'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiProvidersStatusRouteImport } from './routes/api/providers/status'
 import { Route as AppCharacterIdRouteImport } from './routes/app/character.$id'
 import { Route as ApiOauthBlizzardCallbackRouteImport } from './routes/api/oauth/blizzard/callback'
 import { Route as ApiOauthBlizzardDisconnectRouteImport } from './routes/api/oauth/blizzard/disconnect'
@@ -168,9 +170,19 @@ const ApiAccountDeleteRoute = ApiAccountDeleteRouteImport.update({
   path: '/api/account/delete',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiArmoryLookupRoute = ApiArmoryLookupRouteImport.update({
+  id: '/api/armory/lookup',
+  path: '/api/armory/lookup',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiProvidersStatusRoute = ApiProvidersStatusRouteImport.update({
+  id: '/api/providers/status',
+  path: '/api/providers/status',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppCharacterIdRoute = AppCharacterIdRouteImport.update({
@@ -240,7 +252,9 @@ export interface FileRoutesByFullPath {
   '/app/weekly': typeof AppWeeklyRoute
   '/app/': typeof AppIndexRoute
   '/api/account/delete': typeof ApiAccountDeleteRoute
+  '/api/armory/lookup': typeof ApiArmoryLookupRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/providers/status': typeof ApiProvidersStatusRoute
   '/app/character/$id': typeof AppCharacterIdRoute
   '/api/oauth/blizzard/callback': typeof ApiOauthBlizzardCallbackRoute
   '/api/oauth/blizzard/disconnect': typeof ApiOauthBlizzardDisconnectRoute
@@ -274,7 +288,9 @@ export interface FileRoutesByTo {
   '/app/weekly': typeof AppWeeklyRoute
   '/app': typeof AppIndexRoute
   '/api/account/delete': typeof ApiAccountDeleteRoute
+  '/api/armory/lookup': typeof ApiArmoryLookupRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/providers/status': typeof ApiProvidersStatusRoute
   '/app/character/$id': typeof AppCharacterIdRoute
   '/api/oauth/blizzard/callback': typeof ApiOauthBlizzardCallbackRoute
   '/api/oauth/blizzard/disconnect': typeof ApiOauthBlizzardDisconnectRoute
@@ -310,7 +326,9 @@ export interface FileRoutesById {
   '/app/weekly': typeof AppWeeklyRoute
   '/app/': typeof AppIndexRoute
   '/api/account/delete': typeof ApiAccountDeleteRoute
+  '/api/armory/lookup': typeof ApiArmoryLookupRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/providers/status': typeof ApiProvidersStatusRoute
   '/app/character/$id': typeof AppCharacterIdRoute
   '/api/oauth/blizzard/callback': typeof ApiOauthBlizzardCallbackRoute
   '/api/oauth/blizzard/disconnect': typeof ApiOauthBlizzardDisconnectRoute
@@ -347,7 +365,9 @@ export interface FileRouteTypes {
     | '/app/weekly'
     | '/app/'
     | '/api/account/delete'
+    | '/api/armory/lookup'
     | '/api/auth/$'
+    | '/api/providers/status'
     | '/app/character/$id'
     | '/api/oauth/blizzard/callback'
     | '/api/oauth/blizzard/disconnect'
@@ -381,7 +401,9 @@ export interface FileRouteTypes {
     | '/app/weekly'
     | '/app'
     | '/api/account/delete'
+    | '/api/armory/lookup'
     | '/api/auth/$'
+    | '/api/providers/status'
     | '/app/character/$id'
     | '/api/oauth/blizzard/callback'
     | '/api/oauth/blizzard/disconnect'
@@ -416,7 +438,9 @@ export interface FileRouteTypes {
     | '/app/weekly'
     | '/app/'
     | '/api/account/delete'
+    | '/api/armory/lookup'
     | '/api/auth/$'
+    | '/api/providers/status'
     | '/app/character/$id'
     | '/api/oauth/blizzard/callback'
     | '/api/oauth/blizzard/disconnect'
@@ -439,7 +463,9 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiAccountDeleteRoute: typeof ApiAccountDeleteRoute
+  ApiArmoryLookupRoute: typeof ApiArmoryLookupRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiProvidersStatusRoute: typeof ApiProvidersStatusRoute
   ApiOauthBlizzardCallbackRoute: typeof ApiOauthBlizzardCallbackRoute
   ApiOauthBlizzardDisconnectRoute: typeof ApiOauthBlizzardDisconnectRoute
   ApiOauthBlizzardStartRoute: typeof ApiOauthBlizzardStartRoute
@@ -625,11 +651,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAccountDeleteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/armory/lookup': {
+      id: '/api/armory/lookup'
+      path: '/api/armory/lookup'
+      fullPath: '/api/armory/lookup'
+      preLoaderRoute: typeof ApiArmoryLookupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
       fullPath: '/api/auth/$'
       preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/providers/status': {
+      id: '/api/providers/status'
+      path: '/api/providers/status'
+      fullPath: '/api/providers/status'
+      preLoaderRoute: typeof ApiProvidersStatusRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/character/$id': {
@@ -733,7 +773,9 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiAccountDeleteRoute: ApiAccountDeleteRoute,
+  ApiArmoryLookupRoute: ApiArmoryLookupRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiProvidersStatusRoute: ApiProvidersStatusRoute,
   ApiOauthBlizzardCallbackRoute: ApiOauthBlizzardCallbackRoute,
   ApiOauthBlizzardDisconnectRoute: ApiOauthBlizzardDisconnectRoute,
   ApiOauthBlizzardStartRoute: ApiOauthBlizzardStartRoute,

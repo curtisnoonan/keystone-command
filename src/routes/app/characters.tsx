@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useCommandView } from "@/lib/hooks/use-command-view";
-import { lookupArmory } from "@/lib/server/armory";
 import { useCommandStore } from "@/lib/store/command-store";
 import { useState } from "react";
 import type { NormalizedCharacter } from "@/lib/domain/types";
@@ -15,6 +14,16 @@ type LookupResult = {
   message?: string;
   character?: NormalizedCharacter;
 };
+
+async function postArmoryLookup(body: Record<string, unknown>): Promise<LookupResult> {
+  const res = await fetch("/api/armory/lookup", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    credentials: "same-origin",
+    body: JSON.stringify(body),
+  });
+  return (await res.json()) as LookupResult;
+}
 
 function CharactersPage() {
   const envelope = useCommandView();
@@ -66,7 +75,7 @@ function CharactersPage() {
           onSubmit={async (e) => {
             e.preventDefault();
             setLabel("");
-            const result = (await lookupArmory({ data: { region, realm, name } })) as LookupResult;
+            const result = await postArmoryLookup({ region, realm, name });
             setMsg(result.message ?? result.status ?? "Lookup finished");
             setLabel(result.label ?? "");
             if (
@@ -117,9 +126,12 @@ function CharactersPage() {
           variant="secondary"
           className="mt-3"
           onClick={async () => {
-            const result = (await lookupArmory({
-              data: { region: "us", realm: "emberwake", name: "Nyxara", simulateDemo: true },
-            })) as LookupResult;
+            const result = await postArmoryLookup({
+              region: "us",
+              realm: "emberwake",
+              name: "Nyxara",
+              simulateDemo: true,
+            });
             setMsg(result.message ?? "");
             setLabel(result.label ?? "SIMULATED DEMO LOOKUP");
           }}

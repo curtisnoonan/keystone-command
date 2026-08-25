@@ -202,7 +202,7 @@ try {
       let failed = 0;
       const details = [];
       for (const line of lines) {
-        const m = line.match(/^([a-f0-9]{64})  (.+)$/);
+        const m = line.match(/^([a-f0-9]{64})\s{2}(.+)$/);
         if (!m) {
           failed += 1;
           details.push(`bad line ${line}`);

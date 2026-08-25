@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { createServer } from "node:net";
 import { spawn } from "node:child_process";
-import { dirname, join } from "node:path";
+import { dirname, join, delimiter } from "node:path";
 import { fileURLToPath } from "node:url";
 import { existsSync } from "node:fs";
 
@@ -57,7 +57,11 @@ export async function startPreview({ port } = {}) {
     {
       cwd: root,
       stdio: ["ignore", "pipe", "pipe"],
-      env: { ...process.env, PORT: String(resolved) },
+      env: {
+        ...process.env,
+        PORT: String(resolved),
+        PATH: `${join(root, "node_modules", ".bin")}${delimiter}${process.env.PATH ?? ""}`,
+      },
     },
   );
   const logs = [];

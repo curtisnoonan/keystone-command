@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { getProviderStatus } from "@/lib/server/status";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -11,7 +10,14 @@ export const Route = createFileRoute("/app/connections")({ component: Connection
 function ConnectionsPage() {
   const q = useQuery({
     queryKey: ["provider-status"],
-    queryFn: () => getProviderStatus(),
+    queryFn: async () => {
+      const res = await fetch("/api/providers/status", { credentials: "same-origin" });
+      return res.json() as Promise<{
+        blizzardConfigured?: boolean;
+        oauthLive?: boolean;
+        warcraftLogsConfigured?: boolean;
+      }>;
+    },
   });
   const s = q.data;
   const [blizzardMsg, setBlizzardMsg] = useState("");
