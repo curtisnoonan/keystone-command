@@ -72,6 +72,16 @@ export async function exchangeWarcraftLogsCode(input: {
       expires_at: Date.now() + parsed.data.expires_in * 1000,
     }),
   );
+  if (consumed.record.userId) {
+    const { persistOAuthConnection } = await import("@/lib/providers/oauth/store.server");
+    await persistOAuthConnection({
+      userId: consumed.record.userId,
+      provider: "warcraftlogs",
+      ciphertext: packed.ciphertext,
+      keyVersion: packed.keyVersion,
+      expiresAt: new Date(Date.now() + parsed.data.expires_in * 1000),
+    });
+  }
   return {
     status: "stored" as const,
     keyVersion: packed.keyVersion,

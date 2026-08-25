@@ -105,11 +105,22 @@ function ExportPage() {
               variant="danger"
               className="mt-3"
               disabled={!confirmLive}
-              onClick={() =>
-                setLiveMsg(
-                  "Live account deletion is implemented in source against the production database and is blocked here because this published preview has no durable multi-user store.",
-                )
-              }
+              onClick={async () => {
+                try {
+                  const { deleteLiveAccount } = await import("@/lib/server/account");
+                  const result = (await deleteLiveAccount()) as {
+                    status?: string;
+                    message?: string;
+                  };
+                  setLiveMsg(result.message ?? result.status ?? "Deletion finished");
+                } catch (err) {
+                  setLiveMsg(
+                    err instanceof Error
+                      ? err.message
+                      : "Live deletion requires a signed-in session on a durable host.",
+                  );
+                }
+              }}
             >
               Delete live account
             </Button>

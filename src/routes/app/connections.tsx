@@ -65,6 +65,18 @@ function ConnectionsPage() {
             DATA_ENCRYPTION_KEY exist on a proven-isolation host.
           </p>
         )}
+        <Button
+          type="button"
+          variant="secondary"
+          className="mt-3"
+          onClick={async () => {
+            const res = await fetch("/api/oauth/blizzard/disconnect", { method: "POST" });
+            const body = (await res.json()) as { message?: string; status?: string };
+            setBlizzardMsg(body.message ?? body.status ?? `HTTP ${res.status}`);
+          }}
+        >
+          Disconnect Battle.net
+        </Button>
       </Card>
       <Card>
         <CardTitle>Battle.net account discovery</CardTitle>
@@ -122,6 +134,18 @@ function ConnectionsPage() {
             Disabled: {wclMsg}
           </p>
         ) : null}
+        <Button
+          type="button"
+          variant="secondary"
+          className="mt-3"
+          onClick={async () => {
+            const res = await fetch("/api/oauth/warcraftlogs/disconnect", { method: "POST" });
+            const body = (await res.json()) as { message?: string; status?: string };
+            setWclMsg(body.message ?? body.status ?? `HTTP ${res.status}`);
+          }}
+        >
+          Disconnect Warcraft Logs
+        </Button>
       </Card>
     </div>
   );

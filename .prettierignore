@@ -25,3 +25,15 @@ public/addons
 AGENTS.md
 screenshots
 .project_id
+scripts/grok-pwa-plugin.mjs
+scripts/grok-pwa-plugin.test.mjs
+scripts/grok-pwa-shared.mjs
+scripts/grok-pwa-shared.d.mts
+scripts/install-page.html
+scripts/browser-guard.mjs
+scripts/browser-smoke.mjs
+scripts/preview.mjs
+scripts/preview-thumbnail.mjs
+scripts/with-app-env.mjs
+scripts/app-env-plugin.mjs
+server/**

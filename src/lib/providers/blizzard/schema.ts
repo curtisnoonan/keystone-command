@@ -1,5 +1,17 @@
 import { z } from "zod";
 
+const blizzardRun = z
+  .object({
+    dungeon: z
+      .object({ name: z.string().optional(), id: z.number().optional() })
+      .passthrough()
+      .optional(),
+    keystone_level: z.number().optional(),
+    duration: z.number().optional(),
+    is_completed_within_time: z.boolean().optional(),
+  })
+  .passthrough();
+
 export const profileSummarySchema = z
   .object({
     id: z.number(),
@@ -72,7 +84,7 @@ export const mythicKeystoneProfileSchema = z
     current_period: z
       .object({
         period: z.object({ id: z.number() }).passthrough().optional(),
-        best_runs: z.array(z.any()).optional(),
+        best_runs: z.array(blizzardRun).optional(),
       })
       .passthrough()
       .optional(),
@@ -82,6 +94,29 @@ export const mythicKeystoneProfileSchema = z
 
 export const raidEncountersSchema = z
   .object({
-    expansions: z.array(z.any()).optional(),
+    expansions: z
+      .array(
+        z
+          .object({
+            expansion: z
+              .object({ name: z.string().optional(), id: z.number().optional() })
+              .passthrough()
+              .optional(),
+            instances: z
+              .array(
+                z
+                  .object({
+                    instance: z
+                      .object({ name: z.string().optional(), id: z.number().optional() })
+                      .passthrough()
+                      .optional(),
+                  })
+                  .passthrough(),
+              )
+              .optional(),
+          })
+          .passthrough(),
+      )
+      .optional(),
   })
   .passthrough();

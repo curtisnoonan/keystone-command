@@ -37,6 +37,7 @@
     "addon:validate": "node scripts/addon-validate.mjs",
     "addon:package": "node scripts/addon-package.mjs",
     "security:scan": "node scripts/security-scan.mjs",
+    "raiderio:smoke": "node scripts/raiderio-smoke.mjs",
     "release:package": "node scripts/release-package.mjs",
     "verify": "node scripts/verify.mjs"
   },

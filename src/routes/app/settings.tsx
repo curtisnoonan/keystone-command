@@ -75,6 +75,38 @@ function SettingsPage() {
           />
         </label>
         <label className="mt-3 block text-sm">
+          Main character
+          <input
+            className="mt-1 min-h-11 w-full rounded-md border border-border bg-bg px-3"
+            value={store.mainCharacter}
+            onChange={(e) => store.setMainCharacter(e.target.value)}
+          />
+        </label>
+        <label className="mt-3 block text-sm">
+          Preferred specialization
+          <input
+            className="mt-1 min-h-11 w-full rounded-md border border-border bg-bg px-3"
+            value={store.preferredSpec}
+            onChange={(e) => store.setPreferredSpec(e.target.value)}
+          />
+        </label>
+        <label className="mt-3 block text-sm">
+          Mythic+ target
+          <input
+            className="mt-1 min-h-11 w-full rounded-md border border-border bg-bg px-3"
+            value={store.mythicPlusTarget}
+            onChange={(e) => store.setMythicPlusTarget(e.target.value)}
+          />
+        </label>
+        <label className="mt-3 block text-sm">
+          Raid target
+          <input
+            className="mt-1 min-h-11 w-full rounded-md border border-border bg-bg px-3"
+            value={store.raidTarget}
+            onChange={(e) => store.setRaidTarget(e.target.value)}
+          />
+        </label>
+        <label className="mt-3 block text-sm">
           Craft cost (user-entered; no live auction data)
           <input
             className="mt-1 min-h-11 w-full rounded-md border border-border bg-bg px-3"

@@ -19,10 +19,13 @@ export async function fetchJson<T>(
     body?: string;
     label: string;
     timeoutMs?: number;
+    attempts?: number;
   },
 ): Promise<ProviderResult<T>> {
+  const maxAttempts = Math.max(1, opts.attempts ?? 3);
   let last = 0;
-  for (let attempt = 0; attempt < 3; attempt += 1) {
+  let lastHeaders: Headers | undefined;
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
     try {
       const res = await fetch(url, {
         method: opts.method ?? "GET",
@@ -30,16 +33,35 @@ export async function fetchJson<T>(
         body: opts.body,
         signal: AbortSignal.timeout(opts.timeoutMs ?? 12_000),
       });
+      lastHeaders = res.headers;
       const retryAfter = Number(res.headers.get("retry-after") ?? 0);
       if (res.status === 429) {
         last = res.status;
-        await sleep((retryAfter || 1) * 1000 + backoff(attempt));
-        continue;
+        if (attempt < maxAttempts - 1) {
+          await sleep((retryAfter || 1) * 1000 + backoff(attempt));
+          continue;
+        }
+        return {
+          ok: false,
+          status: 429,
+          error: redact(`${opts.label} http 429`),
+          retryAfterMs: (retryAfter || 1) * 1000,
+          headers: res.headers,
+        };
       }
       if (res.status >= 500) {
         last = res.status;
-        await sleep(backoff(attempt));
-        continue;
+        if (attempt < maxAttempts - 1) {
+          await sleep(backoff(attempt));
+          continue;
+        }
+        return {
+          ok: false,
+          status: res.status,
+          error: redact(`${opts.label} http ${res.status}`),
+          retryAfterMs: 5000,
+          headers: res.headers,
+        };
       }
       const text = await res.text();
       if (!res.ok) {
@@ -76,11 +98,20 @@ export async function fetchJson<T>(
       return { ok: true, data: parsed.data, status: res.status, headers: res.headers };
     } catch (err) {
       last = 0;
-      void err;
-      await sleep(backoff(attempt));
+      const name = err instanceof Error ? err.name : "";
+      if (name === "TimeoutError" || name === "AbortError") {
+        last = 408;
+      }
+      if (attempt < maxAttempts - 1) await sleep(backoff(attempt));
     }
   }
-  return { ok: false, status: last, error: `${opts.label}_exhausted`, retryAfterMs: 5000 };
+  return {
+    ok: false,
+    status: last,
+    error: last === 408 ? `${opts.label}_timeout` : `${opts.label}_exhausted`,
+    retryAfterMs: 5000,
+    headers: lastHeaders,
+  };
 }
 
 function sleep(ms: number) {

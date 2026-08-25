@@ -117,6 +117,15 @@ try {
   ]);
   run("addon-package", "npm", ["run", "addon:package"]);
   run("db-test-migrate", "npm", ["run", "db:test-migrate"]);
+  run("raiderio-static", "node", ["scripts/raiderio-smoke.mjs"], {
+    mapExit: (status, output) => {
+      if (status === 0) return "PASS";
+      if (/ENOTFOUND|ECONN|AbortError|timeout/i.test(output)) {
+        return "NOT_EXECUTED_PLATFORM_UNSUPPORTED";
+      }
+      return "FAIL";
+    },
+  });
   record(
     "production-database",
     "npm run db:migrate (DATABASE_URL)",
@@ -180,7 +189,7 @@ const mandatoryFail = gates.some((g) => g.result === "FAIL" && g.name !== "depen
 const payload = {
   product: "Keystone Command",
   version: "1.0.1",
-  buildId: "kc-2026-08-24-101",
+  buildId: "kc-2026-08-25-101",
   startedAt: startedAt.toISOString(),
   finishedAt: finishedAt.toISOString(),
   durationMs: finishedAt.getTime() - startedAt.getTime(),

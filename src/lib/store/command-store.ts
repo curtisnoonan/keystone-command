@@ -26,6 +26,10 @@ export type CommandState = {
   customSessionMinutes: number | null;
   publicProfile: boolean;
   analytics: boolean;
+  preferredSpec: string;
+  mythicPlusTarget: string;
+  raidTarget: string;
+  mainCharacter: string;
   enterDemo: () => void;
   requestLive: () => void;
   setDegraded: (errors?: { provider: string; message: string }[]) => void;
@@ -48,6 +52,10 @@ export type CommandState = {
   setRisk: (value: "conservative" | "standard" | "stretch") => void;
   setPublicProfile: (value: boolean) => void;
   setAnalytics: (value: boolean) => void;
+  setPreferredSpec: (value: string) => void;
+  setMythicPlusTarget: (value: string) => void;
+  setRaidTarget: (value: string) => void;
+  setMainCharacter: (value: string) => void;
   resetDemo: () => void;
 };
 
@@ -68,6 +76,10 @@ const initial = {
   customSessionMinutes: null as number | null,
   publicProfile: false,
   analytics: false,
+  preferredSpec: "Balance",
+  mythicPlusTarget: "Keystone Master",
+  raidTarget: "AOTC",
+  mainCharacter: "Nyxara Hollowsong",
 };
 
 export const useCommandStore = create<CommandState>()(
@@ -115,6 +127,10 @@ export const useCommandStore = create<CommandState>()(
       setRisk: (risk) => set({ risk }),
       setPublicProfile: (publicProfile) => set({ publicProfile }),
       setAnalytics: (analytics) => set({ analytics }),
+      setPreferredSpec: (preferredSpec) => set({ preferredSpec }),
+      setMythicPlusTarget: (mythicPlusTarget) => set({ mythicPlusTarget }),
+      setRaidTarget: (raidTarget) => set({ raidTarget }),
+      setMainCharacter: (mainCharacter) => set({ mainCharacter }),
       resetDemo: () => set({ ...initial, weights: { ...MODE_WEIGHTS.balanced } }),
     }),
     {
@@ -137,6 +153,10 @@ export const useCommandStore = create<CommandState>()(
         customSessionMinutes: state.customSessionMinutes,
         publicProfile: state.publicProfile,
         analytics: state.analytics,
+        preferredSpec: state.preferredSpec,
+        mythicPlusTarget: state.mythicPlusTarget,
+        raidTarget: state.raidTarget,
+        mainCharacter: state.mainCharacter,
       }),
     },
   ),
