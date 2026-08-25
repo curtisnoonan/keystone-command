@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { profileSummarySchema, accountProfileSchema } from "../../src/lib/providers/blizzard/schema.ts";
+import {
+  profileSummarySchema,
+  accountProfileSchema,
+} from "../../src/lib/providers/blizzard/schema.ts";
 import { rioCharacterSchema } from "../../src/lib/providers/raiderio/adapter.server.ts";
 import { emptyCharacterFromProfile } from "../../src/lib/providers/normalization/character.ts";
 import { parseReportReference } from "../../src/lib/providers/warcraftlogs/adapter.server.ts";
@@ -12,8 +15,12 @@ const blizzardOk = JSON.parse(
 const blizzardGuildNull = JSON.parse(
   readFileSync(new URL("../fixtures/blizzard-profile-guild-null.json", import.meta.url), "utf8"),
 );
-const rioOk = JSON.parse(readFileSync(new URL("../fixtures/raiderio-character.json", import.meta.url), "utf8"));
-const wclRate = JSON.parse(readFileSync(new URL("../fixtures/wcl-rate-limit.json", import.meta.url), "utf8"));
+const rioOk = JSON.parse(
+  readFileSync(new URL("../fixtures/raiderio-character.json", import.meta.url), "utf8"),
+);
+const wclRate = JSON.parse(
+  readFileSync(new URL("../fixtures/wcl-rate-limit.json", import.meta.url), "utf8"),
+);
 
 describe("blizzard contracts", () => {
   it("normalizes a profile summary", () => {

@@ -23,6 +23,14 @@ export function nextMilestone(rating: number) {
   return numbered.find((m) => (m.rating ?? 0) > rating) ?? numbered[numbered.length - 1];
 }
 
-export const RIO_SEASON_SLUG = "season-mn-2";
-export const RIO_EXPANSION_ID = 11;
-export const BLIZZARD_SEASON_ID = 18;
+const rio = (
+  getSeasonManifest() as SeasonManifest & {
+    providerSeasonIds: {
+      raiderio: { slug: string; blizzardSeasonId: number; expansionId: number };
+    };
+  }
+).providerSeasonIds.raiderio;
+
+export const RIO_SEASON_SLUG = rio.slug;
+export const RIO_EXPANSION_ID = rio.expansionId;
+export const BLIZZARD_SEASON_ID = rio.blizzardSeasonId;

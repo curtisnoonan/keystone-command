@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { demoCommandView, defaultPreferences } from "@/lib/command-view";
+import { buildCommandEnvelope, defaultPreferences } from "@/lib/command-view";
 import { useCommandStore } from "@/lib/store/command-store";
 
 export function useCommandView() {
@@ -7,16 +7,41 @@ export function useCommandView() {
   const recommendationMode = useCommandStore((s) => s.recommendationMode);
   const weeklyHours = useCommandStore((s) => s.weeklyHours);
   const applications = useCommandStore((s) => s.applications);
-  return useMemo(() => {
-    const view = demoCommandView({
-      ...defaultPreferences(),
-      mode: recommendationMode,
-      weeklyHours,
-    });
-    return {
-      ...view,
+  const weights = useCommandStore((s) => s.weights);
+  const completedObjectiveIds = useCommandStore((s) => s.completedObjectiveIds);
+  const liveSnapshot = useCommandStore((s) => s.liveSnapshot);
+  const providerErrors = useCommandStore((s) => s.providerErrors);
+  const customSessionMinutes = useCommandStore((s) => s.customSessionMinutes);
+  const risk = useCommandStore((s) => s.risk);
+
+  return useMemo(
+    () =>
+      buildCommandEnvelope({
+        operatingMode,
+        liveSnapshot,
+        applications,
+        providerErrors,
+        prefs: {
+          ...defaultPreferences(),
+          mode: recommendationMode,
+          weeklyHours,
+          weights,
+          completedObjectiveIds,
+          customSessionMinutes: customSessionMinutes ?? undefined,
+          risk,
+        },
+      }),
+    [
       operatingMode,
-      pug: { ...view.pug, applications: [...applications, ...view.pug.applications] },
-    };
-  }, [operatingMode, recommendationMode, weeklyHours, applications]);
+      recommendationMode,
+      weeklyHours,
+      applications,
+      weights,
+      completedObjectiveIds,
+      liveSnapshot,
+      providerErrors,
+      customSessionMinutes,
+      risk,
+    ],
+  );
 }

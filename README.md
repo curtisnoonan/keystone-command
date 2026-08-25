@@ -24,16 +24,26 @@ This is not affiliated with, endorsed by, or sponsored by Blizzard Entertainment
 
 ```
 npm run dev
-npm run build
+npm run build          # production web build (does not migrate a production DB)
+npm run db:test-migrate
+npm run deploy:migrate # requires DATABASE_URL
+npm run format
+npm run format:check
+npm run lint
 npm run typecheck
 npm run test:unit
 npm run test:contracts
+npm run test:integration
+npm run test:routes
 npm run test:e2e
+npm run test:a11y:structural
 npm run test:a11y
+npm run test:visual
 npm run season:validate
 npm run addon:validate
 npm run addon:package
 npm run security:scan
+npm run release:package
 npm run verify
 ```
 

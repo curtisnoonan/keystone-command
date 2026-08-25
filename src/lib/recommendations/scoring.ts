@@ -1,9 +1,6 @@
-import type { RecommendationMode, ScoreComponent } from "@/lib/domain/types";
+import type { RecommendationMode, ScoreComponent, ScoreWeights } from "@/lib/domain/types";
 
-export const MODE_WEIGHTS: Record<
-  RecommendationMode,
-  Record<string, number>
-> = {
+export const MODE_WEIGHTS: Record<RecommendationMode, ScoreWeights> = {
   balanced: {
     power: 0.22,
     confidence: 0.1,
@@ -78,6 +75,13 @@ export const MODE_WEIGHTS: Record<
   },
 };
 
+export function resolveWeights(
+  mode: RecommendationMode,
+  override?: Partial<ScoreWeights>,
+): ScoreWeights {
+  return { ...MODE_WEIGHTS[mode], ...override };
+}
+
 export function combineScore(
   parts: Omit<ScoreComponent, "contribution">[],
   penalties: { reason: string; amount: number }[],
@@ -89,10 +93,7 @@ export function combineScore(
   const penalty = penalties.reduce((s, p) => s + p.amount, 0);
   const total = Math.max(
     0,
-    Math.min(
-      100,
-      components.reduce((s, c) => s + c.contribution, 0) - penalty,
-    ),
+    Math.min(100, components.reduce((s, c) => s + c.contribution, 0) - penalty),
   );
   return { total: Math.round(total * 10) / 10, components };
 }

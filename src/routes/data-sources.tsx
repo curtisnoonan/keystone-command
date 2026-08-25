@@ -10,7 +10,10 @@ function Page() {
       <p>Raider.IO developer API — scores, rankings, run history. Link-back required.</p>
       <p>Warcraft Logs API v2 GraphQL — reports, parses, rateLimitData. No v1. No scraping.</p>
       <p>Addon import — bags, vault, keystone, lockouts when the client API exposes them.</p>
-      <p>Season names, raid, and dungeon pool verified from official Blizzard news (18 Aug 2026) plus Raider.IO static data.</p>
+      <p>
+        Season names, raid, and dungeon pool verified from official Blizzard news (18 Aug 2026) plus
+        Raider.IO static data.
+      </p>
     </LegalLayout>
   );
 }

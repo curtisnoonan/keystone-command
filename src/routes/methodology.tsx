@@ -10,7 +10,10 @@ function Page() {
       <p>Tier B — character-specific deterministic estimates (ilvl, sockets, enchants, tracks).</p>
       <p>Tier C — observational Warcraft Logs evidence with sample size and bias warnings.</p>
       <p>Tier D — labeled LOW-CONFIDENCE HEURISTIC.</p>
-      <p>Drop rates are never invented. Rating gains are qualitative unless a verified formula is implemented.</p>
+      <p>
+        Drop rates are never invented. Rating gains are qualitative unless a verified formula is
+        implemented.
+      </p>
     </LegalLayout>
   );
 }

@@ -13,6 +13,7 @@ describe("onboarding without credentials", () => {
   });
   it("demo view never uses a live player name", () => {
     const v = demoCommandView();
+    assert.ok(v.character);
     assert.equal(v.character.identity.synthetic, true);
     assert.equal(v.operatingMode, "DEMO");
     assert.notEqual(v.character.identity.realm.toLowerCase(), "illidan");
@@ -23,6 +24,9 @@ describe("onboarding without credentials", () => {
   });
   it("demo character stays internally consistent", () => {
     const c = createDemoCharacter();
-    assert.equal(c.raid.normal, c.raidKills.filter((k) => k.difficulty === "normal" && k.killed).length);
+    assert.equal(
+      c.raid.normal,
+      c.raidKills.filter((k) => k.difficulty === "normal" && k.killed).length,
+    );
   });
 });

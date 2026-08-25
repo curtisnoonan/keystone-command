@@ -3,22 +3,32 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { validateSeasonManifest } from "../../src/lib/season/validate.ts";
 import { slugify } from "../../src/lib/providers/blizzard/slug.ts";
-import { checksumOf, parseAddonPayload, buildAddonPlanPayload } from "../../src/lib/addon-import/payload.ts";
+import {
+  checksumOf,
+  parseAddonPayload,
+  buildAddonPlanPayload,
+} from "../../src/lib/addon-import/payload.ts";
 import { createDemoCharacter } from "../../src/lib/demo/fixture.ts";
 import { buildGearIntel } from "../../src/lib/recommendations/gear.ts";
 import { buildMythicPlus } from "../../src/lib/progression/mythic-plus.ts";
 import { resetCountdown } from "../../src/lib/progression/weekly.ts";
-import { parseReportReference } from "../../src/lib/providers/warcraftlogs/adapter.server.ts";
+import { parseReportReference } from "../../src/lib/providers/warcraftlogs/report-ref.ts";
 import { combineScore } from "../../src/lib/recommendations/scoring.ts";
 
 describe("season manifest", () => {
   it("validates the checked-in midnight season 2 file", () => {
-    const raw = JSON.parse(readFileSync(new URL("../../data/seasons/midnight-season-2.json", import.meta.url), "utf8"));
+    const raw = JSON.parse(
+      readFileSync(new URL("../../data/seasons/midnight-season-2.json", import.meta.url), "utf8"),
+    );
     assert.deepEqual(validateSeasonManifest(raw), []);
   });
   it("orders milestones", () => {
-    const raw = JSON.parse(readFileSync(new URL("../../data/seasons/midnight-season-2.json", import.meta.url), "utf8"));
-    const numbered = raw.milestones.filter((m: { rating: number | null }) => typeof m.rating === "number");
+    const raw = JSON.parse(
+      readFileSync(new URL("../../data/seasons/midnight-season-2.json", import.meta.url), "utf8"),
+    );
+    const numbered = raw.milestones.filter(
+      (m: { rating: number | null }) => typeof m.rating === "number",
+    );
     const next = numbered.find((m: { rating: number }) => m.rating > 1800);
     assert.equal(next.rating, 2000);
   });
@@ -99,7 +109,10 @@ describe("engines", () => {
 
 describe("warcraft logs SSRF guard", () => {
   it("accepts report codes and urls only", () => {
-    assert.equal(parseReportReference("https://www.warcraftlogs.com/reports/AbCdEfGh1234").code, "AbCdEfGh1234");
+    assert.equal(
+      parseReportReference("https://www.warcraftlogs.com/reports/AbCdEfGh1234").code,
+      "AbCdEfGh1234",
+    );
     assert.equal("error" in parseReportReference("http://169.254.169.254/latest"), true);
   });
 });

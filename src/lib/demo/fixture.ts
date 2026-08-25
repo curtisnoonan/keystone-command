@@ -35,7 +35,12 @@ function item(
     track,
     rank,
     maxRank: 6,
-    enchanted: slot === "mainhand" || slot === "back" || slot === "chest" || slot === "legs" || slot === "wrist",
+    enchanted:
+      slot === "mainhand" ||
+      slot === "back" ||
+      slot === "chest" ||
+      slot === "legs" ||
+      slot === "wrist",
     sockets: slot === "neck" || slot === "finger1" || slot === "finger2" ? 1 : 0,
     filledSockets: slot === "neck" ? 0 : slot === "finger1" || slot === "finger2" ? 1 : 0,
     isTier: slot === "head" || slot === "hands",
@@ -138,7 +143,8 @@ const findings: LogFinding[] = [
   {
     id: "log-3",
     title: "Interrupt coverage on Voidscar Arena",
-    observation: "Casted only 4 interrupts across a depleted +7. Group missed two healer-stop casts.",
+    observation:
+      "Casted only 4 interrupts across a depleted +7. Group missed two healer-stop casts.",
     provider: "demo",
     reportCode: "DEMO3cxq",
     fight: "Voidscar Arena +7 (depleted)",
@@ -209,9 +215,17 @@ export function createDemoCharacter(): NormalizedCharacter {
     item("offhand", 910016, "Orbit of Falling Stars", 298, "champion", 3),
   ];
 
-  const bagAlt: EquippedItem = item("trinket1", 910101, "Pulsar-Charged Sundial", 302, "champion", 5, {
-    sourceLabel: "Bag — Murder Row +8",
-  });
+  const bagAlt: EquippedItem = item(
+    "trinket1",
+    910101,
+    "Pulsar-Charged Sundial",
+    302,
+    "champion",
+    5,
+    {
+      sourceLabel: "Bag — Murder Row +8",
+    },
+  );
 
   const dungeonBests = [
     best("altar-of-fangs", 8, 248, 9, 9, 4, 1),
@@ -316,5 +330,6 @@ export const DEMO_PERIOD = {
   period: 1077,
   start: "2026-08-18T15:00:00.000Z",
   end: "2026-08-25T15:00:00.000Z",
-  snapshotNote: "Frozen demo snapshot of the US period observed 2026-08-24 via Raider.IO /api/v1/periods.",
+  snapshotNote:
+    "Frozen demo snapshot of the US period observed 2026-08-24 via Raider.IO /api/v1/periods.",
 };

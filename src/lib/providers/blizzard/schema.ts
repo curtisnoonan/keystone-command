@@ -43,3 +43,45 @@ export const accountProfileSchema = z
       .optional(),
   })
   .passthrough();
+
+export const characterEquipmentSchema = z
+  .object({
+    equipped_items: z
+      .array(
+        z
+          .object({
+            item: z.object({ id: z.number() }).passthrough(),
+            slot: z.object({ type: z.string(), name: z.string() }).passthrough(),
+            name: z.string().optional(),
+            level: z.object({ value: z.number() }).passthrough().optional(),
+          })
+          .passthrough(),
+      )
+      .optional(),
+  })
+  .passthrough();
+
+export const characterMediaSchema = z
+  .object({
+    assets: z.array(z.object({ key: z.string(), value: z.string() }).passthrough()).optional(),
+  })
+  .passthrough();
+
+export const mythicKeystoneProfileSchema = z
+  .object({
+    current_period: z
+      .object({
+        period: z.object({ id: z.number() }).passthrough().optional(),
+        best_runs: z.array(z.any()).optional(),
+      })
+      .passthrough()
+      .optional(),
+    current_mythic_rating: z.object({ rating: z.number() }).passthrough().optional(),
+  })
+  .passthrough();
+
+export const raidEncountersSchema = z
+  .object({
+    expansions: z.array(z.any()).optional(),
+  })
+  .passthrough();

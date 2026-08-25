@@ -55,11 +55,23 @@ export async function fetchJson<T>(
       try {
         json = JSON.parse(text);
       } catch {
-        return { ok: false, status: res.status, error: "malformed_json", retryAfterMs: 0, headers: res.headers };
+        return {
+          ok: false,
+          status: res.status,
+          error: "malformed_json",
+          retryAfterMs: 0,
+          headers: res.headers,
+        };
       }
       const parsed = opts.schema.safeParse(json);
       if (!parsed.success) {
-        return { ok: false, status: res.status, error: "schema_mismatch", retryAfterMs: 0, headers: res.headers };
+        return {
+          ok: false,
+          status: res.status,
+          error: "schema_mismatch",
+          retryAfterMs: 0,
+          headers: res.headers,
+        };
       }
       return { ok: true, data: parsed.data, status: res.status, headers: res.headers };
     } catch (err) {
@@ -76,7 +88,9 @@ function sleep(ms: number) {
 }
 
 export function redact(message: string): string {
-  return message.replace(/Bearer\s+\S+/gi, "Bearer [redacted]").replace(/client_secret=[^&\s]+/gi, "client_secret=[redacted]");
+  return message
+    .replace(/Bearer\s+\S+/gi, "Bearer [redacted]")
+    .replace(/client_secret=[^&\s]+/gi, "client_secret=[redacted]");
 }
 
 export function rateLimitFromHeaders(headers: Headers) {

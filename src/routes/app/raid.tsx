@@ -2,12 +2,36 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useCommandView } from "@/lib/hooks/use-command-view";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { SourceGate } from "@/components/layout/source-gate";
+import { useState } from "react";
 
 export const Route = createFileRoute("/app/raid")({ component: RaidPage });
 
 function RaidPage() {
-  const view = useCommandView();
-  const r = view.raid;
+  const envelope = useCommandView();
+  return (
+    <SourceGate envelope={envelope}>
+      {(view) => {
+        const r = view.engines.raid;
+        return <RaidReady view={view} raid={r} />;
+      }}
+    </SourceGate>
+  );
+}
+
+function RaidReady({
+  view,
+  raid: r,
+}: {
+  view: { character: { raid: { normal: number; heroic: number; mythic: number } } };
+  raid: ReturnType<typeof useCommandView>["engines"] extends infer E
+    ? E extends { raid: infer R }
+      ? R
+      : never
+    : never;
+}) {
+  const [difficulty, setDifficulty] = useState<"normal" | "heroic" | "mythic">("normal");
+  const [open, setOpen] = useState<string | null>(null);
   return (
     <div className="space-y-6">
       <h1 className="font-display text-3xl">{r.raid.name}</h1>
@@ -16,34 +40,43 @@ function RaidPage() {
         {view.character.raid.normal}/8 Normal · {view.character.raid.heroic}/8 Heroic ·{" "}
         {view.character.raid.mythic}/8 Mythic
       </p>
-      <div className="overflow-x-auto rounded-xl border border-border">
-        <table className="w-full min-w-[800px] text-left text-sm">
-          <caption className="sr-only">Encounter progress</caption>
-          <thead className="bg-bg-subtle text-muted">
-            <tr>
-              <th className="px-3 py-2">#</th>
-              <th className="px-3 py-2">Encounter</th>
-              <th className="px-3 py-2">Normal</th>
-              <th className="px-3 py-2">Heroic</th>
-              <th className="px-3 py-2">Mythic</th>
-              <th className="px-3 py-2">PUG</th>
-              <th className="px-3 py-2">Next</th>
-            </tr>
-          </thead>
-          <tbody>
-            {r.encounters.map((e) => (
-              <tr key={e.key} className="border-t border-border">
-                <td className="px-3 py-2 tabular">{e.order}</td>
-                <td className="px-3 py-2">{e.name}</td>
-                <td className="px-3 py-2">{e.normal?.killed ? "Kill" : "Open"}</td>
-                <td className="px-3 py-2">{e.heroic?.killed ? "Kill" : "Open"}</td>
-                <td className="px-3 py-2">{e.mythic?.killed ? "Kill" : "Open"}</td>
-                <td className="px-3 py-2 capitalize">{e.pugFeasibility}</td>
-                <td className="px-3 py-2 text-muted">{e.nextAction}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Difficulty">
+        {(["normal", "heroic", "mythic"] as const).map((d) => (
+          <button
+            key={d}
+            type="button"
+            className={`min-h-11 rounded-full border px-3 text-sm capitalize ${difficulty === d ? "border-accent bg-accent/15" : "border-border text-muted"}`}
+            onClick={() => setDifficulty(d)}
+          >
+            {d}
+          </button>
+        ))}
+      </div>
+      <div className="grid gap-2">
+        {r.encounters.map((e) => (
+          <Card key={e.key}>
+            <button
+              type="button"
+              className="flex w-full items-center justify-between text-left"
+              onClick={() => setOpen(open === e.key ? null : e.key)}
+            >
+              <span>
+                {e.order}. {e.name}
+              </span>
+              <Badge className="capitalize">{difficulty}</Badge>
+            </button>
+            {open === e.key ? (
+              <div className="mt-3 text-sm text-muted">
+                <p>Next: {e.nextAction}</p>
+                <p>PUG: {e.pugFeasibility}</p>
+                <p>
+                  Normal {e.normal?.killed ? "Kill" : "Open"} · Heroic{" "}
+                  {e.heroic?.killed ? "Kill" : "Open"} · Mythic {e.mythic?.killed ? "Kill" : "Open"}
+                </p>
+              </div>
+            ) : null}
+          </Card>
+        ))}
       </div>
       <h2 className="font-display text-2xl">Plans</h2>
       <div className="grid gap-3 lg:grid-cols-2">
@@ -51,25 +84,6 @@ function RaidPage() {
           <Card key={p.id}>
             <CardTitle className="text-base">{p.name}</CardTitle>
             <p className="mt-2 text-sm text-muted">{p.honesty}</p>
-            <ul className="mt-3 space-y-1 text-sm">
-              {p.targets.slice(0, 4).map((t) => (
-                <li key={t.encounterKey + t.difficulty}>
-                  {t.name} · {t.difficulty} — {t.why}
-                </li>
-              ))}
-            </ul>
-          </Card>
-        ))}
-      </div>
-      <h2 className="font-display text-2xl">Loot priority matrix</h2>
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-        {r.lootMatrix.map((row) => (
-          <Card key={row.encounterKey} className="p-3">
-            <p className="font-medium">{row.name}</p>
-            <Badge className="mt-2">{row.accessibility}</Badge>
-            <p className="mt-2 text-xs text-muted">
-              Value {row.gearValue} · {row.lockout}
-            </p>
           </Card>
         ))}
       </div>

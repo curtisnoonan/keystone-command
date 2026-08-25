@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Button } from "@/components/ui/button";
-import { useCommandStore } from "@/lib/store/command-store";
+import { buttonVariants } from "@/components/ui/button";
+import { hydrateCommandStore, useCommandStore } from "@/lib/store/command-store";
 import { Compass, Menu, Swords, Backpack, Users, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export const Route = createFileRoute("/")({ component: Home });
 
@@ -15,12 +15,23 @@ const LINKS = [
 
 function Home() {
   const enterDemo = useCommandStore((s) => s.enterDemo);
+  const setActivation = useCommandStore((s) => s.setActivationRequired);
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    void hydrateCommandStore();
+  }, []);
   return (
     <main id="main" className="min-h-dvh bg-bg">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-fg"
+        onClick={(e) => {
+          const main = document.getElementById("main-content");
+          if (!main) return;
+          e.preventDefault();
+          main.tabIndex = -1;
+          main.focus();
+        }}
       >
         Skip to content
       </a>
@@ -52,32 +63,53 @@ function Home() {
         </div>
       </header>
       {open ? (
-        <nav className="border-b border-border bg-bg-elevated px-4 py-3 md:hidden" aria-label="Mobile">
+        <nav
+          className="border-b border-border bg-bg-elevated px-4 py-3 md:hidden"
+          aria-label="Mobile"
+        >
           {LINKS.map((l) => (
-            <Link key={l.to} to={l.to} className="flex min-h-11 items-center text-sm" onClick={() => setOpen(false)}>
+            <Link
+              key={l.to}
+              to={l.to}
+              className="flex min-h-11 items-center text-sm"
+              onClick={() => setOpen(false)}
+            >
               {l.label}
             </Link>
           ))}
         </nav>
       ) : null}
-      <section id="main-content" className="mx-auto grid max-w-6xl gap-10 px-4 py-16 lg:grid-cols-2 lg:items-center">
+      <section
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto grid max-w-6xl gap-10 px-4 py-16 lg:grid-cols-2 lg:items-center"
+      >
         <div className="space-y-6">
           <p className="text-xs uppercase tracking-[0.22em] text-accent">Midnight Season 2</p>
           <h1 className="font-display text-4xl leading-tight md:text-6xl">
             PUG-first progression for The Venomous Abyss.
           </h1>
           <p className="max-w-xl text-muted">
-            Gear upgrades, Mythic+ planning, raid targets, Logs Coach, and Group Finder assistance
-            — player-controlled, never automated. Demo data is labeled. Live providers stay on the
-            server.
+            Gear upgrades, Mythic+ planning, raid targets, Logs Coach, and Group Finder assistance —
+            player-controlled, never automated. The interactive demo uses Nyxara Hollowsong, a
+            synthetic Balance Druid, and is labeled as a demo snapshot.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Link to="/demo" onClick={() => enterDemo()}>
-              <Button>Enter interactive demo</Button>
+            <Link to="/demo" onClick={() => enterDemo()} className={buttonVariants()}>
+              Enter interactive demo
             </Link>
-            <Link to="/login">
-              <Button variant="secondary">Sign in</Button>
+            <Link
+              to="/app/characters"
+              onClick={() => setActivation()}
+              className={buttonVariants({ variant: "secondary" })}
+            >
+              Connect a real character
             </Link>
+          </div>
+          <div className="flex flex-wrap gap-4 text-sm text-accent">
+            <Link to="/data-sources">View data sources</Link>
+            <Link to="/methodology">Review methodology</Link>
+            <Link to="/status">View provider status</Link>
           </div>
           <p className="text-xs text-subtle">
             Keystone Command is an unofficial fan application and is not affiliated with, endorsed
@@ -87,10 +119,26 @@ function Home() {
         </div>
         <ul className="grid gap-3 sm:grid-cols-2">
           {[
-            { icon: Backpack, t: "Gear engine", d: "Owned upgrades before crest dumps. Evidence tiers, not fake sims." },
-            { icon: Compass, t: "Next key", d: "Fill the weak dungeon. Rating is estimated, never guaranteed." },
-            { icon: Swords, t: "Raid PUG plan", d: "Normal and Heroic first. AOTC is a goal, not a promise." },
-            { icon: Users, t: "Group Finder", d: "Copy search criteria. You click Blizzard’s buttons." },
+            {
+              icon: Backpack,
+              t: "Gear engine",
+              d: "Owned upgrades before crest dumps. Evidence tiers, not fake sims.",
+            },
+            {
+              icon: Compass,
+              t: "Next key",
+              d: "Fill the weak dungeon. Rating is estimated, never guaranteed.",
+            },
+            {
+              icon: Swords,
+              t: "Raid PUG plan",
+              d: "Normal and Heroic first. AOTC is a goal, not a promise.",
+            },
+            {
+              icon: Users,
+              t: "Group Finder",
+              d: "Copy search criteria. You click Blizzard’s buttons.",
+            },
           ].map((x) => (
             <li key={x.t} className="rounded-xl border border-border bg-card p-4">
               <x.icon className="mb-3 size-5 text-accent" aria-hidden />

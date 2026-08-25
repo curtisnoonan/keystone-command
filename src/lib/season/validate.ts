@@ -1,8 +1,8 @@
-import { createHash } from "node:crypto";
+import { seasonManifestSchema } from "./schema.ts";
+import { assertSeasonContentHash } from "./hash.ts";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { seasonManifestSchema } from "./schema.ts";
 
 const PLACEHOLDER = /(changeme|todo|placeholder|xxx|tbd)/i;
 const RELEASE_CRITICAL_VERIFICATION = new Set([
@@ -32,7 +32,8 @@ export function validateSeasonManifest(raw: unknown): string[] {
     dungeonKeys.add(d.key);
     if (dungeonIds.has(d.raiderIoId)) errors.push(`duplicate dungeon id ${d.raiderIoId}`);
     dungeonIds.add(d.raiderIoId);
-    if (cmIds.has(d.challengeModeId)) errors.push(`duplicate challenge mode id ${d.challengeModeId}`);
+    if (cmIds.has(d.challengeModeId))
+      errors.push(`duplicate challenge mode id ${d.challengeModeId}`);
     cmIds.add(d.challengeModeId);
     if (!RELEASE_CRITICAL_VERIFICATION.has(d.verification)) {
       errors.push(`dungeon ${d.key} is not release-critical verified`);
@@ -47,7 +48,8 @@ export function validateSeasonManifest(raw: unknown): string[] {
   for (const e of season.raid.encounters) {
     if (encKeys.has(e.key)) errors.push(`duplicate encounter key ${e.key}`);
     encKeys.add(e.key);
-    if (encIds.has(e.raiderIoEncounterId)) errors.push(`duplicate encounter id ${e.raiderIoEncounterId}`);
+    if (encIds.has(e.raiderIoEncounterId))
+      errors.push(`duplicate encounter id ${e.raiderIoEncounterId}`);
     encIds.add(e.raiderIoEncounterId);
     if (!RELEASE_CRITICAL_VERIFICATION.has(e.verification)) {
       errors.push(`encounter ${e.key} is not release-critical verified`);
@@ -74,14 +76,7 @@ export function validateSeasonManifest(raw: unknown): string[] {
     errors.push("missing effective dates");
   }
 
-  const clone = { ...(raw as Record<string, unknown>) };
-  delete clone.contentHash;
-  const canonical = JSON.stringify(clone, Object.keys(clone).sort());
-  // Recompute against original insertion order is brittle; check prefix only.
-  if (!String(season.contentHash).startsWith("sha256:") || season.contentHash.length < 20) {
-    errors.push("invalid content hash");
-  }
-  void createHash("sha256").update(canonical).digest("hex");
+  errors.push(...assertSeasonContentHash(raw));
 
   if (season.isFinalSeasonClaim && (season.isFinalSeasonClaim as { asserted?: boolean }).asserted) {
     errors.push("must not assert final-season claim without official confirmation");
@@ -90,7 +85,12 @@ export function validateSeasonManifest(raw: unknown): string[] {
   return errors;
 }
 
-export function loadSeasonFile(path = join(dirname(fileURLToPath(import.meta.url)), "../../../data/seasons/midnight-season-2.json")) {
+export function loadSeasonFile(
+  path = join(
+    dirname(fileURLToPath(import.meta.url)),
+    "../../../data/seasons/midnight-season-2.json",
+  ),
+) {
   return JSON.parse(readFileSync(path, "utf8")) as unknown;
 }
 

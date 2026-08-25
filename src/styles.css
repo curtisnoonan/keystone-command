@@ -6,7 +6,7 @@
   --color-bg-subtle: #171d26;
   --color-fg: #e8eef2;
   --color-muted: #9aa7b2;
-  --color-subtle: #6f7c87;
+  --color-subtle: #7a8893;
   --color-border: color-mix(in oklab, var(--color-fg) 12%, transparent);
   --color-border-strong: color-mix(in oklab, var(--color-fg) 22%, transparent);
   --color-accent: #8fb4c4;
@@ -37,7 +37,9 @@
     font-family: var(--font-sans);
     min-height: 100dvh;
   }
-  h1, h2, h3 {
+  h1,
+  h2,
+  h3 {
     font-family: var(--font-display);
     text-wrap: balance;
     letter-spacing: -0.03em;
@@ -54,7 +56,9 @@
     outline-offset: 3px;
   }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
+    *,
+    *::before,
+    *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;

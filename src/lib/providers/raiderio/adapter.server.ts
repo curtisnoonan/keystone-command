@@ -56,7 +56,9 @@ export async function fetchRaiderIoCharacter(input: {
 export async function fetchRaiderIoAffixes(region: string) {
   const url = `${BASE}/mythic-plus/affixes?region=${encodeURIComponent(region)}&locale=en`;
   return fetchJson(url, {
-    schema: z.object({ region: z.string(), title: z.string(), affix_details: z.array(z.any()) }).passthrough(),
+    schema: z
+      .object({ region: z.string(), title: z.string(), affix_details: z.array(z.any()) })
+      .passthrough(),
     label: "raiderio.affixes",
   });
 }

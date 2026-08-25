@@ -36,7 +36,9 @@ import { Route as AppWeeklyRouteImport } from './routes/app/weekly'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as AppCharacterIdRouteImport } from './routes/app/character.$id'
 import { Route as ApiOauthBlizzardCallbackRouteImport } from './routes/api/oauth/blizzard/callback'
+import { Route as ApiOauthBlizzardStartRouteImport } from './routes/api/oauth/blizzard/start'
 import { Route as ApiOauthWarcraftlogsCallbackRouteImport } from './routes/api/oauth/warcraftlogs/callback'
+import { Route as ApiOauthWarcraftlogsStartRouteImport } from './routes/api/oauth/warcraftlogs/start'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -174,10 +176,21 @@ const ApiOauthBlizzardCallbackRoute =
     path: '/api/oauth/blizzard/callback',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiOauthBlizzardStartRoute = ApiOauthBlizzardStartRouteImport.update({
+  id: '/api/oauth/blizzard/start',
+  path: '/api/oauth/blizzard/start',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiOauthWarcraftlogsCallbackRoute =
   ApiOauthWarcraftlogsCallbackRouteImport.update({
     id: '/api/oauth/warcraftlogs/callback',
     path: '/api/oauth/warcraftlogs/callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiOauthWarcraftlogsStartRoute =
+  ApiOauthWarcraftlogsStartRouteImport.update({
+    id: '/api/oauth/warcraftlogs/start',
+    path: '/api/oauth/warcraftlogs/start',
     getParentRoute: () => rootRouteImport,
   } as any)
 
@@ -209,7 +222,9 @@ export interface FileRoutesByFullPath {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/app/character/$id': typeof AppCharacterIdRoute
   '/api/oauth/blizzard/callback': typeof ApiOauthBlizzardCallbackRoute
+  '/api/oauth/blizzard/start': typeof ApiOauthBlizzardStartRoute
   '/api/oauth/warcraftlogs/callback': typeof ApiOauthWarcraftlogsCallbackRoute
+  '/api/oauth/warcraftlogs/start': typeof ApiOauthWarcraftlogsStartRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -238,7 +253,9 @@ export interface FileRoutesByTo {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/app/character/$id': typeof AppCharacterIdRoute
   '/api/oauth/blizzard/callback': typeof ApiOauthBlizzardCallbackRoute
+  '/api/oauth/blizzard/start': typeof ApiOauthBlizzardStartRoute
   '/api/oauth/warcraftlogs/callback': typeof ApiOauthWarcraftlogsCallbackRoute
+  '/api/oauth/warcraftlogs/start': typeof ApiOauthWarcraftlogsStartRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -269,7 +286,9 @@ export interface FileRoutesById {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/app/character/$id': typeof AppCharacterIdRoute
   '/api/oauth/blizzard/callback': typeof ApiOauthBlizzardCallbackRoute
+  '/api/oauth/blizzard/start': typeof ApiOauthBlizzardStartRoute
   '/api/oauth/warcraftlogs/callback': typeof ApiOauthWarcraftlogsCallbackRoute
+  '/api/oauth/warcraftlogs/start': typeof ApiOauthWarcraftlogsStartRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -301,7 +320,9 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/app/character/$id'
     | '/api/oauth/blizzard/callback'
+    | '/api/oauth/blizzard/start'
     | '/api/oauth/warcraftlogs/callback'
+    | '/api/oauth/warcraftlogs/start'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -330,7 +351,9 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/app/character/$id'
     | '/api/oauth/blizzard/callback'
+    | '/api/oauth/blizzard/start'
     | '/api/oauth/warcraftlogs/callback'
+    | '/api/oauth/warcraftlogs/start'
   id:
     | '__root__'
     | '/'
@@ -360,7 +383,9 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/app/character/$id'
     | '/api/oauth/blizzard/callback'
+    | '/api/oauth/blizzard/start'
     | '/api/oauth/warcraftlogs/callback'
+    | '/api/oauth/warcraftlogs/start'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -377,7 +402,9 @@ export interface RootRouteChildren {
   ApiHealthRoute: typeof ApiHealthRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiOauthBlizzardCallbackRoute: typeof ApiOauthBlizzardCallbackRoute
+  ApiOauthBlizzardStartRoute: typeof ApiOauthBlizzardStartRoute
   ApiOauthWarcraftlogsCallbackRoute: typeof ApiOauthWarcraftlogsCallbackRoute
+  ApiOauthWarcraftlogsStartRoute: typeof ApiOauthWarcraftlogsStartRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -571,11 +598,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiOauthBlizzardCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/oauth/blizzard/start': {
+      id: '/api/oauth/blizzard/start'
+      path: '/api/oauth/blizzard/start'
+      fullPath: '/api/oauth/blizzard/start'
+      preLoaderRoute: typeof ApiOauthBlizzardStartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/oauth/warcraftlogs/callback': {
       id: '/api/oauth/warcraftlogs/callback'
       path: '/api/oauth/warcraftlogs/callback'
       fullPath: '/api/oauth/warcraftlogs/callback'
       preLoaderRoute: typeof ApiOauthWarcraftlogsCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/oauth/warcraftlogs/start': {
+      id: '/api/oauth/warcraftlogs/start'
+      path: '/api/oauth/warcraftlogs/start'
+      fullPath: '/api/oauth/warcraftlogs/start'
+      preLoaderRoute: typeof ApiOauthWarcraftlogsStartRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -631,7 +672,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiHealthRoute: ApiHealthRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiOauthBlizzardCallbackRoute: ApiOauthBlizzardCallbackRoute,
+  ApiOauthBlizzardStartRoute: ApiOauthBlizzardStartRoute,
   ApiOauthWarcraftlogsCallbackRoute: ApiOauthWarcraftlogsCallbackRoute,
+  ApiOauthWarcraftlogsStartRoute: ApiOauthWarcraftlogsStartRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

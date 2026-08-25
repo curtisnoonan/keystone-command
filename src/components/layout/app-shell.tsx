@@ -3,7 +3,8 @@ import { UserButton, SignedIn, SignedOut } from "@/lib/auth/gates";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { ModeBanner } from "./mode-banner";
 import { cn } from "@/lib/utils";
-import type { OperatingMode } from "@/lib/domain/types";
+import { useCommandView } from "@/lib/hooks/use-command-view";
+import { hydrateCommandStore } from "@/lib/store/command-store";
 import {
   Compass,
   Menu,
@@ -20,7 +21,7 @@ import {
   UserRound,
   Plug,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const NAV = [
   { to: "/app", label: "Command", icon: Home },
@@ -37,26 +38,49 @@ const NAV = [
   { to: "/app/settings", label: "Settings", icon: Settings },
 ];
 
-export function AppShell({
-  mode,
-  children,
-}: {
-  mode: OperatingMode;
-  children: React.ReactNode;
-}) {
+export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [open, setOpen] = useState(false);
+  const [authReady, setAuthReady] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
   const { user, isPending } = useCurrentUserState();
+  const envelope = useCommandView();
+  useEffect(() => setAuthReady(true), []);
+  useEffect(() => {
+    void hydrateCommandStore().then(() => setHydrated(true));
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [open]);
 
   return (
     <div className="min-h-dvh bg-bg text-fg">
       <a
         href="#app-main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-fg"
+        onClick={(e) => {
+          const main = document.getElementById("app-main");
+          if (!main) return;
+          e.preventDefault();
+          main.tabIndex = -1;
+          main.focus();
+        }}
       >
         Skip to content
       </a>
-      <ModeBanner mode={mode} />
+      <ModeBanner envelope={envelope} />
       <div className="flex min-h-[calc(100dvh-40px)]">
         <aside className="hidden w-60 shrink-0 border-r border-border bg-bg-elevated lg:flex lg:flex-col">
           <Link to="/" className="px-5 py-6 font-display text-xl tracking-tight">
@@ -94,12 +118,16 @@ export function AppShell({
               aria-expanded={open}
               onClick={() => setOpen((v) => !v)}
             >
-              {open ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
+              {open ? (
+                <X className="size-5" aria-hidden />
+              ) : (
+                <Menu className="size-5" aria-hidden />
+              )}
             </button>
             <p className="font-display text-lg lg:hidden">Keystone Command</p>
-            <div className="ml-auto flex items-center gap-3">
-              {isPending ? (
-                <div className="h-8 w-8 animate-pulse rounded-full bg-bg-subtle" aria-hidden />
+            <div className="ml-auto flex items-center gap-3" suppressHydrationWarning>
+              {!authReady || isPending ? (
+                <div className="h-8 w-8 rounded-full bg-bg-subtle" aria-hidden />
               ) : user ? (
                 <SignedIn>
                   <UserButton />
@@ -114,7 +142,10 @@ export function AppShell({
             </div>
           </header>
           {open ? (
-            <nav className="border-b border-border bg-bg-elevated p-3 lg:hidden" aria-label="Mobile">
+            <nav
+              className="border-b border-border bg-bg-elevated p-3 lg:hidden"
+              aria-label="Mobile"
+            >
               {NAV.map((item) => (
                 <Link
                   key={item.to}
@@ -127,8 +158,17 @@ export function AppShell({
               ))}
             </nav>
           ) : null}
-          <main id="app-main" className="flex-1 px-4 py-6 lg:px-8">
-            {children}
+          <main id="app-main" tabIndex={-1} className="flex-1 px-4 py-6 lg:px-8">
+            {hydrated ? (
+              children
+            ) : (
+              <>
+                <h1 className="font-display text-3xl">
+                  {NAV.find((item) => item.to === pathname)?.label ?? "Keystone Command"}
+                </h1>
+                <p role="status">Loading command state</p>
+              </>
+            )}
           </main>
         </div>
       </div>

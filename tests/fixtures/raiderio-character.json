@@ -6,9 +6,7 @@
   "region": "us",
   "realm": "Area 52",
   "profile_url": "https://raider.io/characters/us/area-52/Nyxara",
-  "mythic_plus_scores_by_season": [
-    { "season": "season-mn-2", "scores": { "all": 1817 } }
-  ],
+  "mythic_plus_scores_by_season": [{ "season": "season-mn-2", "scores": { "all": 1817 } }],
   "mythic_plus_best_runs": [],
   "raid_progression": {}
 }

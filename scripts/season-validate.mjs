@@ -1,9 +1,27 @@
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const raw = JSON.parse(readFileSync(join(root, "data/seasons/midnight-season-2.json"), "utf8"));
+
+function canonicalize(value, stripHash) {
+  if (Array.isArray(value)) return value.map((item) => canonicalize(item, false));
+  if (value && typeof value === "object") {
+    const out = {};
+    for (const key of Object.keys(value).sort()) {
+      if (stripHash && key === "contentHash") continue;
+      out[key] = canonicalize(value[key], false);
+    }
+    return out;
+  }
+  return value;
+}
+
+const expected = `sha256:${createHash("sha256")
+  .update(JSON.stringify(canonicalize(raw, true)), "utf8")
+  .digest("hex")}`;
 
 const errors = [];
 const ph = /(changeme|todo|placeholder|xxx|tbd)/i;
@@ -29,7 +47,9 @@ for (const n of [1500, 2000, 2500, 3000]) {
   if (!ratings.includes(n)) errors.push(`missing ${n}`);
 }
 if (!raw.sources?.length) errors.push("missing sources");
-if (!raw.contentHash?.startsWith("sha256:")) errors.push("hash");
+if (!raw.contentHash?.startsWith("sha256:")) errors.push("hash prefix");
+if (raw.contentHash !== expected)
+  errors.push(`contentHash mismatch declared=${raw.contentHash} expected=${expected}`);
 if (raw.isFinalSeasonClaim?.asserted) errors.push("final-season claim");
 if (!raw.effective?.seasonLiveUs) errors.push("missing dates");
 
@@ -38,4 +58,4 @@ if (errors.length) {
   for (const e of errors) console.error("-", e);
   process.exit(1);
 }
-console.log("season:validate PASS");
+console.log("season:validate PASS", expected);

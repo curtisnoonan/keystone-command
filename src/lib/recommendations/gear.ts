@@ -3,9 +3,10 @@ import type {
   GearCandidate,
   NormalizedCharacter,
   RecommendationMode,
+  ScoreWeights,
   Slot,
 } from "@/lib/domain/types";
-import { combineScore, MODE_WEIGHTS } from "./scoring";
+import { combineScore, resolveWeights } from "./scoring";
 
 function ilvlDelta(current: number, next: number) {
   return Math.max(0, next - current);
@@ -34,20 +35,21 @@ function candidate(
     components: { key: string; raw: number }[];
     penalties?: GearCandidate["penalties"];
     mode: RecommendationMode;
+    weights: ScoreWeights;
   },
 ): GearCandidate {
-  const weights = MODE_WEIGHTS[partial.mode];
   const scored = combineScore(
     partial.components.map((c) => ({
       key: c.key,
       label: c.key,
       raw: c.raw,
-      weight: weights[c.key] ?? 0,
+      weight: partial.weights[c.key as keyof ScoreWeights] ?? 0,
     })),
     partial.penalties ?? [],
   );
-  const { mode: _mode, ...rest } = partial;
+  const { mode: _mode, weights: _weights, ...rest } = partial;
   void _mode;
+  void _weights;
   return {
     ...rest,
     penalties: partial.penalties ?? [],
@@ -56,31 +58,44 @@ function candidate(
   };
 }
 
+const BASE_COMPONENTS = {
+  power: 40,
+  confidence: 60,
+  feasibility: 70,
+  time: 70,
+  mythic: 50,
+  raid: 50,
+  survivability: 25,
+  currency: 60,
+  milestone: 20,
+  lockout: 90,
+};
+
 export function buildGearIntel(
   character: NormalizedCharacter,
   mode: RecommendationMode = "balanced",
+  weightOverride?: Partial<ScoreWeights>,
 ): GearIntel {
+  const weights = resolveWeights(mode, weightOverride);
   const bySlot = new Map(character.equipped.map((i) => [i.slot, i]));
-  const neck = bySlot.get("neck");
-  const feet = bySlot.get("feet");
-  const trinket2 = bySlot.get("trinket2");
-  const bagSundial = character.inventory.find((i) => i.itemId === 910101);
-  const bagBoots = character.inventory.find((i) => i.itemId === 910102);
-
   const items: GearCandidate[] = [];
+  const pack = (raw: Record<string, number>) =>
+    Object.entries({ ...BASE_COMPONENTS, ...raw }).map(([key, value]) => ({ key, raw: value }));
 
-  if (neck) {
+  for (const slot of character.missingSocketSlots) {
+    const current = bySlot.get(slot);
     items.push(
       candidate({
         mode,
-        id: "socket-neck",
-        slot: "neck",
-        current: neck,
-        candidateName: "Missive Prism on Coil-Strung Amber Pendant",
-        candidateItemId: neck.itemId,
-        candidateIlvl: neck.itemLevel,
+        weights,
+        id: `socket-${slot}`,
+        slot,
+        current,
+        candidateName: `Socket ${current?.name ?? slot}`,
+        candidateItemId: current?.itemId ?? 0,
+        candidateIlvl: current?.itemLevel ?? character.itemLevel,
         source: "Owned — socket action",
-        track: neck.track,
+        track: current?.track ?? "champion",
         estimatedGain: "One secondary socket (deterministic, no sim)",
         evidenceTier: "B",
         simulationState: "estimated",
@@ -90,37 +105,35 @@ export function buildGearIntel(
         lockoutState: "available",
         currencyCost: null,
         dropRateLabel: "Drop rate not reliably available",
-        why: "Empty neck socket is a free secondary that does not require a key or raid lockout.",
-        nextStep: "Socket the neck before the next timed key.",
-        components: [
-          { key: "power", raw: 38 },
-          { key: "confidence", raw: 80 },
-          { key: "feasibility", raw: 95 },
-          { key: "time", raw: 92 },
-          { key: "mythic", raw: 60 },
-          { key: "raid", raw: 60 },
-          { key: "survivability", raw: 30 },
-          { key: "currency", raw: 70 },
-          { key: "milestone", raw: 20 },
-          { key: "lockout", raw: 100 },
-        ],
+        why: `Empty ${slot} socket is a free secondary that does not require a key or raid lockout.`,
+        nextStep: `Socket ${current?.name ?? slot} before the next timed key.`,
+        components: pack({
+          power: 38,
+          confidence: 80,
+          feasibility: 95,
+          time: 92,
+          currency: 70,
+          lockout: 100,
+        }),
       }),
     );
   }
 
-  if (feet) {
+  for (const slot of character.missingEnchantSlots) {
+    const current = bySlot.get(slot);
     items.push(
       candidate({
         mode,
-        id: "enchant-feet",
-        slot: "feet",
-        current: feet,
-        candidateName: "Enchant currently unequipped boots",
-        candidateItemId: feet.itemId,
-        candidateIlvl: feet.itemLevel,
+        weights,
+        id: `enchant-${slot}`,
+        slot,
+        current,
+        candidateName: `Enchant ${current?.name ?? slot}`,
+        candidateItemId: current?.itemId ?? 0,
+        candidateIlvl: current?.itemLevel ?? character.itemLevel,
         source: "Owned — missing enchant",
-        track: feet.track,
-        estimatedGain: "Boot enchant (heuristic — no sim)",
+        track: current?.track ?? "champion",
+        estimatedGain: "Missing enchant (heuristic — no sim)",
         evidenceTier: "B",
         simulationState: "estimated",
         confidence: 0.66,
@@ -128,38 +141,36 @@ export function buildGearIntel(
         pugFeasibility: "easy",
         lockoutState: "available",
         dropRateLabel: "Drop rate not reliably available",
-        why: "Unenchanted boots are a PUG-visible readiness gap and a cheap power tick.",
-        nextStep:
-          "Enchant Treads of the Blinding Bloom, or swap the bag boots that already have an enchant.",
-        components: [
-          { key: "power", raw: 28 },
-          { key: "confidence", raw: 74 },
-          { key: "feasibility", raw: 96 },
-          { key: "time", raw: 94 },
-          { key: "mythic", raw: 50 },
-          { key: "raid", raw: 50 },
-          { key: "survivability", raw: 20 },
-          { key: "currency", raw: 80 },
-          { key: "milestone", raw: 10 },
-          { key: "lockout", raw: 100 },
-        ],
+        why: `Unenchanted ${slot} is a PUG-visible readiness gap.`,
+        nextStep: `Enchant ${current?.name ?? slot} or swap an already-enchanted owned piece.`,
+        components: pack({
+          power: 28,
+          confidence: 74,
+          feasibility: 96,
+          time: 94,
+          currency: 80,
+          lockout: 100,
+        }),
       }),
     );
   }
 
-  if (bagBoots && feet) {
+  for (const bag of character.inventory.filter((i) => i.location === "bag")) {
+    const current = bySlot.get(bag.slot);
+    if (!current || bag.itemLevel <= current.itemLevel) continue;
     items.push(
       candidate({
         mode,
-        id: "equip-bag-boots",
-        slot: "feet",
-        current: feet,
-        candidateName: bagBoots.name,
-        candidateItemId: bagBoots.itemId,
-        candidateIlvl: bagBoots.itemLevel,
+        weights,
+        id: `equip-bag-${bag.slot}-${bag.itemId}`,
+        slot: bag.slot,
+        current,
+        candidateName: bag.name,
+        candidateItemId: bag.itemId,
+        candidateIlvl: bag.itemLevel,
         source: "Owned — bags",
-        track: bagBoots.track,
-        estimatedGain: `+${ilvlDelta(feet.itemLevel, bagBoots.itemLevel)} item level on feet`,
+        track: bag.track,
+        estimatedGain: `+${ilvlDelta(current.itemLevel, bag.itemLevel)} item level on ${bag.slot}`,
         evidenceTier: "B",
         simulationState: "estimated",
         confidence: 0.8,
@@ -167,265 +178,156 @@ export function buildGearIntel(
         pugFeasibility: "easy",
         lockoutState: "available",
         dropRateLabel: "Already owned",
-        why: "Bag boots are higher item level, already enchanted, and cost no crest.",
-        nextStep: "Equip Runed Boots of Sethraliss from bags.",
-        components: [
-          { key: "power", raw: 44 },
-          { key: "confidence", raw: 86 },
-          { key: "feasibility", raw: 98 },
-          { key: "time", raw: 98 },
-          { key: "mythic", raw: 55 },
-          { key: "raid", raw: 50 },
-          { key: "survivability", raw: 25 },
-          { key: "currency", raw: 100 },
-          { key: "milestone", raw: 15 },
-          { key: "lockout", raw: 100 },
-        ],
+        why: "Owned bag piece is higher item level and costs no crest.",
+        nextStep: `Equip ${bag.name} from bags.`,
+        components: pack({
+          power: 20 + ilvlDelta(current.itemLevel, bag.itemLevel) * 4,
+          confidence: 86,
+          feasibility: 98,
+          time: 98,
+          currency: 100,
+          lockout: 100,
+        }),
       }),
     );
   }
 
-  if (bagSundial && trinket2) {
+  if (character.identity.synthetic) {
     items.push(
       candidate({
         mode,
-        id: "equip-sundial",
-        slot: "trinket2",
-        current: trinket2,
-        candidateName: bagSundial.name,
-        candidateItemId: bagSundial.itemId,
-        candidateIlvl: bagSundial.itemLevel,
-        source: "Owned — bags",
-        track: bagSundial.track,
-        estimatedGain: `+${ilvlDelta(trinket2.itemLevel, bagSundial.itemLevel)} item level trinket swap`,
+        weights,
+        id: "upgrade-neck",
+        slot: "neck",
+        current: bySlot.get("neck"),
+        candidateName: `${bySlot.get("neck")?.name ?? "Neck"} Champion rank`,
+        candidateItemId: bySlot.get("neck")?.itemId ?? 0,
+        candidateIlvl: (bySlot.get("neck")?.itemLevel ?? 298) + 3,
+        source: "Upgrade track — Champion Mistcrests",
+        track: "champion",
+        estimatedGain: "+1 Champion rank (crest spend)",
         evidenceTier: "B",
         simulationState: "estimated",
-        confidence: 0.62,
+        confidence: 0.6,
         effort: "low",
         pugFeasibility: "easy",
         lockoutState: "available",
-        dropRateLabel: "Already owned",
-        why: "On-use trinkets are spec-sensitive; this is a bounded item-level estimate, not a sim.",
-        nextStep:
-          "Compare the Sundial on a dummy, then replace Voidscar Arena Medallion if the proc lines up with Eclipse.",
-        components: [
-          { key: "power", raw: 52 },
-          { key: "confidence", raw: 58 },
-          { key: "feasibility", raw: 90 },
-          { key: "time", raw: 90 },
-          { key: "mythic", raw: 70 },
-          { key: "raid", raw: 55 },
-          { key: "survivability", raw: 20 },
-          { key: "currency", raw: 100 },
-          { key: "milestone", raw: 20 },
-          { key: "lockout", raw: 100 },
-        ],
+        currencyCost: { crest: "Champion Mistcrest", amount: 20 },
+        dropRateLabel: "Drop rate not reliably available",
+        why: "Small rank bump. Crest cost is from Wowhead’s Midnight upgrade guide (secondary source), not Blizzard API.",
+        nextStep: "Hold Champion crests unless Hero-track slots are already complete.",
+        penalties: [{ reason: "Currency could serve a Hero-track slot first", amount: 12 }],
+        components: pack({ power: 22, confidence: 55, feasibility: 80, currency: 35 }),
+      }),
+      candidate({
+        mode,
+        weights,
+        id: "dungeon-voidscar-chest",
+        slot: "shoulder",
+        current: bySlot.get("shoulder"),
+        candidateName: "Void-Hardened Dreamwatcher Spaulders (tier)",
+        candidateItemId: 910201,
+        candidateIlvl: 308,
+        source: "Voidscar Arena",
+        difficultyOrKey: "+8 to +10",
+        track: "hero",
+        estimatedGain: "Tier piece 3/4 (breakpoint) + item level",
+        evidenceTier: "B",
+        simulationState: "estimated",
+        confidence: 0.68,
+        effort: "medium",
+        pugFeasibility: "moderate",
+        lockoutState: "available",
+        dropRateLabel: "Drop rate not reliably available",
+        why: "2-piece is active; a third tier slot is a breakpoint. Voidscar is also the weakest score.",
+        nextStep: "Run own +7 Voidscar, then apply to +8 groups with the filled score.",
+        components: pack({ power: 70, mythic: 88, milestone: 75, feasibility: 55 }),
+      }),
+      candidate({
+        mode,
+        weights,
+        id: "raid-heroic-nekzali-trinket",
+        slot: "trinket2",
+        current: bySlot.get("trinket2"),
+        candidateName: "Soulcoil Hourglass",
+        candidateItemId: 910301,
+        candidateIlvl: 315,
+        source: "The Venomous Abyss — Nek'zali the Soulcoiler",
+        difficultyOrKey: "Heroic",
+        track: "hero",
+        estimatedGain: "Heroic trinket ilvl jump (estimate)",
+        evidenceTier: "D",
+        simulationState: "none",
+        confidence: 0.4,
+        effort: "medium",
+        pugFeasibility: "moderate",
+        lockoutState: "available",
+        dropRateLabel: "Drop rate not reliably available",
+        why: "LOW-CONFIDENCE HEURISTIC without a sim.",
+        nextStep: "Join a Heroic Nek'zali PUG after Normal lockout clears, or list your own.",
+        components: pack({ power: 64, confidence: 40, raid: 90, mythic: 30 }),
+      }),
+      candidate({
+        mode,
+        weights,
+        id: "raid-normal-sszorak",
+        slot: "chest",
+        current: bySlot.get("chest"),
+        candidateName: "Serpent-Warren Starplate",
+        candidateItemId: 910302,
+        candidateIlvl: 305,
+        source: "The Venomous Abyss — Sszorak",
+        difficultyOrKey: "Normal",
+        track: "hero",
+        estimatedGain: "Chest track upgrade",
+        evidenceTier: "D",
+        simulationState: "none",
+        confidence: 0.42,
+        effort: "medium",
+        pugFeasibility: "easy",
+        lockoutState: "available",
+        dropRateLabel: "Drop rate not reliably available",
+        why: "Sszorak is the next un-killed Normal boss in encounter order after the current 4/8.",
+        nextStep: "PUG Normal from Vashnik onward; Sszorak is the first fresh boss this lockout.",
+        components: pack({ power: 48, raid: 85, feasibility: 70 }),
+      }),
+      candidate({
+        mode,
+        weights,
+        id: "craft-embellish",
+        slot: "waist",
+        current: bySlot.get("waist"),
+        candidateName: "Crafted Waist (embellished)",
+        candidateItemId: 910401,
+        candidateIlvl: 318,
+        source: "Crafting — player-entered cost",
+        track: "hero",
+        estimatedGain: "Crafted waist if market cost is acceptable",
+        evidenceTier: "D",
+        simulationState: "none",
+        confidence: 0.35,
+        effort: "high",
+        pugFeasibility: "easy",
+        lockoutState: "available",
+        dropRateLabel: "Drop rate not reliably available",
+        why: "LOW-CONFIDENCE HEURISTIC. Embellishment limits and spark costs are not live-priced here.",
+        nextStep: "Enter your realm craft cost in Settings before treating this as a buy.",
+        components: pack({ power: 58, confidence: 30, feasibility: 40, currency: 25 }),
       }),
     );
   }
-
-  items.push(
-    candidate({
-      mode,
-      id: "upgrade-neck",
-      slot: "neck",
-      current: neck,
-      candidateName: `${neck?.name} Champion ${Math.min(6, (neck?.rank ?? 3) + 1)}/6`,
-      candidateItemId: neck?.itemId ?? 910002,
-      candidateIlvl: (neck?.itemLevel ?? 298) + 3,
-      source: "Upgrade track — Champion Mistcrests",
-      track: "champion",
-      estimatedGain: "+1 Champion rank (crest spend)",
-      evidenceTier: "B",
-      simulationState: "estimated",
-      confidence: 0.6,
-      effort: "low",
-      pugFeasibility: "easy",
-      lockoutState: "available",
-      currencyCost: { crest: "Champion Mistcrest", amount: 20 },
-      dropRateLabel: "Drop rate not reliably available",
-      why: "Small rank bump. Crest cost is from Wowhead’s Midnight upgrade guide (secondary source), not Blizzard API.",
-      nextStep:
-        "Hold Champion crests unless the neck is still equipped after socketing — Hero-track slots are higher priority.",
-      penalties: [{ reason: "Currency could serve a Hero-track slot first", amount: 12 }],
-      components: [
-        { key: "power", raw: 22 },
-        { key: "confidence", raw: 55 },
-        { key: "feasibility", raw: 80 },
-        { key: "time", raw: 80 },
-        { key: "mythic", raw: 40 },
-        { key: "raid", raw: 40 },
-        { key: "survivability", raw: 20 },
-        { key: "currency", raw: 35 },
-        { key: "milestone", raw: 10 },
-        { key: "lockout", raw: 100 },
-      ],
-    }),
-  );
-
-  items.push(
-    candidate({
-      mode,
-      id: "dungeon-voidscar-chest",
-      slot: "shoulder",
-      current: bySlot.get("shoulder"),
-      candidateName: "Void-Hardened Dreamwatcher Spaulders (tier)",
-      candidateItemId: 910201,
-      candidateIlvl: 308,
-      source: "Voidscar Arena",
-      difficultyOrKey: "+8 to +10",
-      track: "hero",
-      estimatedGain: "Tier piece 3/4 (breakpoint) + item level",
-      evidenceTier: "B",
-      simulationState: "estimated",
-      confidence: 0.68,
-      effort: "medium",
-      pugFeasibility: "moderate",
-      lockoutState: "available",
-      dropRateLabel: "Drop rate not reliably available",
-      why: "2-piece is active; a third tier slot is a breakpoint. Voidscar is also the weakest score.",
-      nextStep: "Run own +7 Voidscar, then apply to +8 groups with the filled score.",
-      components: [
-        { key: "power", raw: 70 },
-        { key: "confidence", raw: 64 },
-        { key: "feasibility", raw: 55 },
-        { key: "time", raw: 48 },
-        { key: "mythic", raw: 88 },
-        { key: "raid", raw: 40 },
-        { key: "survivability", raw: 35 },
-        { key: "currency", raw: 70 },
-        { key: "milestone", raw: 75 },
-        { key: "lockout", raw: 100 },
-      ],
-    }),
-  );
-
-  items.push(
-    candidate({
-      mode,
-      id: "raid-heroic-nekzali-trinket",
-      slot: "trinket2",
-      current: trinket2,
-      candidateName: "Soulcoil Hourglass",
-      candidateItemId: 910301,
-      candidateIlvl: 315,
-      source: "The Venomous Abyss — Nek'zali the Soulcoiler",
-      difficultyOrKey: "Heroic",
-      track: "hero",
-      estimatedGain: "Heroic trinket ilvl jump (estimate)",
-      evidenceTier: "D",
-      simulationState: "none",
-      confidence: 0.4,
-      effort: "medium",
-      pugFeasibility: "moderate",
-      lockoutState: "available",
-      dropRateLabel: "Drop rate not reliably available",
-      why: "Heroic Nek'zali is the only Heroic kill so far — accessible PUG target. LOW-CONFIDENCE HEURISTIC without a sim.",
-      nextStep: "Join a Heroic Nek'zali PUG after Normal lockout clears, or list your own.",
-      components: [
-        { key: "power", raw: 64 },
-        { key: "confidence", raw: 40 },
-        { key: "feasibility", raw: 58 },
-        { key: "time", raw: 50 },
-        { key: "mythic", raw: 30 },
-        { key: "raid", raw: 90 },
-        { key: "survivability", raw: 25 },
-        { key: "currency", raw: 60 },
-        { key: "milestone", raw: 35 },
-        { key: "lockout", raw: 90 },
-      ],
-    }),
-  );
-
-  const vashnikLocked = character.lockouts.find(
-    (l) => l.encounterKey === "vashnik-the-malignant" && l.locked,
-  );
-  items.push(
-    candidate({
-      mode,
-      id: "raid-normal-sszorak",
-      slot: "chest",
-      current: bySlot.get("chest"),
-      candidateName: "Serpent-Warren Starplate",
-      candidateItemId: 910302,
-      candidateIlvl: 305,
-      source: "The Venomous Abyss — Sszorak",
-      difficultyOrKey: "Normal",
-      track: "hero",
-      estimatedGain: "Chest track upgrade if Heroic-equivalent vault/track",
-      evidenceTier: "D",
-      simulationState: "none",
-      confidence: 0.42,
-      effort: "medium",
-      pugFeasibility: "easy",
-      lockoutState: vashnikLocked ? "locked" : "available",
-      dropRateLabel: "Drop rate not reliably available",
-      why: "Sszorak is the next un-killed Normal boss in encounter order after the current 4/8.",
-      nextStep: "PUG Normal from Vashnik onward; Sszorak is the first fresh boss this lockout.",
-      penalties: vashnikLocked
-        ? [{ reason: "Earlier Normal bosses already locked this week", amount: 6 }]
-        : [],
-      components: [
-        { key: "power", raw: 48 },
-        { key: "confidence", raw: 42 },
-        { key: "feasibility", raw: 70 },
-        { key: "time", raw: 58 },
-        { key: "mythic", raw: 25 },
-        { key: "raid", raw: 85 },
-        { key: "survivability", raw: 30 },
-        { key: "currency", raw: 55 },
-        { key: "milestone", raw: 40 },
-        { key: "lockout", raw: 70 },
-      ],
-    }),
-  );
-
-  items.push(
-    candidate({
-      mode,
-      id: "craft-embellish",
-      slot: "waist",
-      current: bySlot.get("waist"),
-      candidateName: "Crafted Waist (embellished)",
-      candidateItemId: 910401,
-      candidateIlvl: 318,
-      source: "Crafting — player-entered cost",
-      track: "hero",
-      estimatedGain: "Crafted waist if market cost is acceptable",
-      evidenceTier: "D",
-      simulationState: "none",
-      confidence: 0.35,
-      effort: "high",
-      pugFeasibility: "easy",
-      lockoutState: "available",
-      dropRateLabel: "Drop rate not reliably available",
-      why: "LOW-CONFIDENCE HEURISTIC. Embellishment limits and spark costs are not live-priced here.",
-      nextStep: "Enter your realm craft cost in Settings before treating this as a buy.",
-      components: [
-        { key: "power", raw: 58 },
-        { key: "confidence", raw: 30 },
-        { key: "feasibility", raw: 40 },
-        { key: "time", raw: 35 },
-        { key: "mythic", raw: 50 },
-        { key: "raid", raw: 50 },
-        { key: "survivability", raw: 20 },
-        { key: "currency", raw: 25 },
-        { key: "milestone", raw: 20 },
-        { key: "lockout", raw: 100 },
-      ],
-    }),
-  );
 
   if (character.vault.importedChoices.length) {
     items.push(
       candidate({
         mode,
-        id: "vault-staff",
+        weights,
+        id: "vault-imported",
         slot: "mainhand",
         current: bySlot.get("mainhand"),
         candidateName: character.vault.importedChoices[0]?.label ?? "Vault choice",
-        candidateItemId: 910501,
-        candidateIlvl: 305,
+        candidateItemId: 0,
+        candidateIlvl: character.itemLevel,
         source: "Great Vault — imported choice",
         track: "hero",
         estimatedGain: "Compare only imported vault rows",
@@ -437,57 +339,36 @@ export function buildGearIntel(
         lockoutState: "available",
         dropRateLabel: "Guaranteed if selected at reset",
         why: "Vault choices are limited to imported/user-entered rows. Unopened slots are not invented.",
-        nextStep:
-          "Keep the weapon row if it is Hero 1/6; take shoulders only if 3-piece tier is otherwise blocked.",
-        components: [
-          { key: "power", raw: 36 },
-          { key: "confidence", raw: 60 },
-          { key: "feasibility", raw: 88 },
-          { key: "time", raw: 90 },
-          { key: "mythic", raw: 40 },
-          { key: "raid", raw: 40 },
-          { key: "survivability", raw: 20 },
-          { key: "currency", raw: 90 },
-          { key: "milestone", raw: 25 },
-          { key: "lockout", raw: 100 },
-        ],
+        nextStep: "Keep the imported vault row that matches the weakest equipped slot.",
+        components: pack({ power: 36, feasibility: 88, currency: 90 }),
       }),
     );
   }
 
   const sorted = [...items].sort((a, b) => b.score - a.score);
-  const quickWins = sorted.filter((i) => i.effort === "low").slice(0, 4);
-  const worthUpgrading = sorted.filter((i) => i.id.startsWith("upgrade"));
-  const notWorthCurrency = sorted.filter((i) =>
-    i.penalties.some((p) => p.reason.toLowerCase().includes("currency")),
-  );
-  const dungeonTargets = sorted.filter(
-    (i) =>
-      i.source.toLowerCase().includes("arena") ||
-      i.source.toLowerCase().includes("altar") ||
-      i.id.startsWith("dungeon"),
-  );
-  const raidTargets = sorted.filter((i) => i.source.includes("Venomous"));
-  const crafting = sorted.filter((i) => i.id.startsWith("craft"));
-  const vaultSupport = sorted.filter((i) => i.id.startsWith("vault"));
-
   return {
     mode,
     topUpgrades: sorted.slice(0, 6),
-    quickWins,
+    quickWins: sorted.filter((i) => i.effort === "low").slice(0, 4),
     longTerm: sorted.filter((i) => i.effort !== "low").slice(0, 4),
-    worthUpgrading,
-    notWorthCurrency,
-    dungeonTargets,
-    raidTargets,
-    crafting,
-    vaultSupport,
+    worthUpgrading: sorted.filter((i) => i.id.startsWith("upgrade")),
+    notWorthCurrency: sorted.filter((i) =>
+      i.penalties.some((p) => p.reason.toLowerCase().includes("currency")),
+    ),
+    dungeonTargets: sorted.filter(
+      (i) => i.id.startsWith("dungeon") || /arena|altar/i.test(i.source),
+    ),
+    raidTargets: sorted.filter((i) => /Venomous|raid-/i.test(i.source + i.id)),
+    crafting: sorted.filter((i) => i.id.startsWith("craft")),
+    vaultSupport: sorted.filter((i) => i.id.startsWith("vault")),
     missingEnchants: sorted.filter((i) => i.id.startsWith("enchant")),
     missingSockets: sorted.filter((i) => i.id.startsWith("socket")),
     tier: {
       pieces: character.tierPieces,
       nextBreakpoint: 4,
-      note: `Bark of the Enigmatic Dreamwatcher — ${character.tierPieces}/4 equipped (official S2 set name). 4-piece is the next breakpoint; 2-piece is active.`,
+      note: character.identity.synthetic
+        ? `Bark of the Enigmatic Dreamwatcher — ${character.tierPieces}/4 equipped (official S2 set name). 4-piece is the next breakpoint; 2-piece is active.`
+        : `${character.tierPieces}/4 tier pieces equipped. Next breakpoint is 4-piece.`,
     },
     ownedAlternatives: sorted.filter((i) => i.source.startsWith("Owned")),
     slotCompare: character.equipped.map((current) => ({

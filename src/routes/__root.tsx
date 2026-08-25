@@ -15,8 +15,7 @@ export const Route = createRootRoute({
       { title: APP_NAME },
       {
         name: "description",
-        content:
-          "Unofficial PUG-first World of Warcraft: Midnight Season 2 progression companion.",
+        content: "Unofficial PUG-first World of Warcraft: Midnight Season 2 progression companion.",
       },
       { name: "theme-color", content: "#080b10" },
     ],

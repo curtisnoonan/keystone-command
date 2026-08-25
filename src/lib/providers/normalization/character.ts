@@ -4,7 +4,10 @@ import { slugify } from "@/lib/providers/blizzard/slug";
 
 const NV = "1.0.0";
 
-export function provenance(provider: Provenance["provider"], at = new Date().toISOString()): Provenance {
+export function provenance(
+  provider: Provenance["provider"],
+  at = new Date().toISOString(),
+): Provenance {
   return {
     provider,
     observedAt: at,
@@ -14,7 +17,10 @@ export function provenance(provider: Provenance["provider"], at = new Date().toI
   };
 }
 
-export function emptyCharacterFromProfile(profile: ProfileSummary, region: string): NormalizedCharacter {
+export function emptyCharacterFromProfile(
+  profile: ProfileSummary,
+  region: string,
+): NormalizedCharacter {
   return {
     identity: {
       id: `blz-${region}-${profile.realm.slug}-${profile.id}`,
@@ -26,7 +32,12 @@ export function emptyCharacterFromProfile(profile: ProfileSummary, region: strin
       specName: profile.active_spec?.name ?? "Unknown",
       role: "ranged",
       level: profile.level,
-      faction: profile.faction?.type === "HORDE" ? "horde" : profile.faction?.type === "ALLIANCE" ? "alliance" : "unknown",
+      faction:
+        profile.faction?.type === "HORDE"
+          ? "horde"
+          : profile.faction?.type === "ALLIANCE"
+            ? "alliance"
+            : "unknown",
       synthetic: false,
     },
     itemLevel: profile.equipped_item_level ?? profile.average_item_level ?? 0,

@@ -5,13 +5,7 @@
   "expansion": "Midnight",
   "contentUpdate": "Curse of Ula\u2019tek",
   "patch": "12.1.0",
-  "supportedRegions": [
-    "us",
-    "eu",
-    "kr",
-    "tw",
-    "cn"
-  ],
+  "supportedRegions": ["us", "eu", "kr", "tw", "cn"],
   "effective": {
     "patchLiveUs": "2026-08-11",
     "seasonLiveUs": "2026-08-18T15:00:00Z",
@@ -173,13 +167,7 @@
     "location": "The Coiled Isle",
     "level": 90,
     "bossCount": 8,
-    "difficulties": [
-      "raid-finder",
-      "normal",
-      "heroic",
-      "mythic",
-      "story"
-    ],
+    "difficulties": ["raid-finder", "normal", "heroic", "mythic", "story"],
     "raidFinderMinimumItemLevel": 273,
     "raidFinderMinimumItemLevelStatus": "VERIFIED_LIVE_OFFICIAL",
     "raiderIoId": 16915,
@@ -191,37 +179,25 @@
         "key": "the-soulcoilers",
         "name": "The Soulcoilers",
         "weekOf": "2026-08-18",
-        "encounters": [
-          "nekzali-the-soulcoiler",
-          "the-twin-fangs"
-        ]
+        "encounters": ["nekzali-the-soulcoiler", "the-twin-fangs"]
       },
       {
         "key": "the-essence-of-venom",
         "name": "The Essence of Venom",
         "weekOf": "2026-08-25",
-        "encounters": [
-          "entombed-sentinels",
-          "vashnik-the-malignant"
-        ]
+        "encounters": ["entombed-sentinels", "vashnik-the-malignant"]
       },
       {
         "key": "the-serpent-warren",
         "name": "The Serpent Warren",
         "weekOf": "2026-09-01",
-        "encounters": [
-          "the-lost-explorers",
-          "sszorak"
-        ]
+        "encounters": ["the-lost-explorers", "sszorak"]
       },
       {
         "key": "the-tomb-of-ulatek",
         "name": "The Tomb of Ula\u2019tek",
         "weekOf": "2026-09-08",
-        "encounters": [
-          "the-coiled-altar",
-          "ulatek"
-        ]
+        "encounters": ["the-coiled-altar", "ulatek"]
       }
     ],
     "encounters": [
@@ -420,11 +396,7 @@
     }
   ],
   "greatVault": {
-    "mythicPlusSlots": [
-      1,
-      4,
-      8
-    ],
+    "mythicPlusSlots": [1, 4, 8],
     "mythicPlusSlotsStatus": "SECONDARY_SOURCE_ONLY",
     "notes": "Slot counts 1/4/8 are the established Great Vault dungeon-row structure. Addon import is the source of truth for a character\u2019s actual choices. Do not invent unopened choices.",
     "raidCountsTowardVault": true,
@@ -606,5 +578,5 @@
     "Upgrade crest costs and exact track item-level tables are secondary; live recommendation copy must not present them as Battle.net facts.",
     "Warcraft Logs encounter IDs are not hardcoded; adapters resolve them from the live GraphQL schema."
   ],
-  "contentHash": "sha256:6bd81574b7cebf9bbe248dde30fbe8be920acab6361e24f73c0c480c1c58c451"
+  "contentHash": "sha256:105154dc92d8e6b9816aad5713f8e78ef8c581aca5f98bb59912a7406b3faf22"
 }

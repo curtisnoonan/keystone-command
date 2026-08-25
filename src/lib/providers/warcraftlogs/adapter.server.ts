@@ -1,5 +1,8 @@
 import { z } from "zod";
 import { warcraftLogsConfig } from "@/lib/security/env.server";
+import { parseReportReference } from "./report-ref";
+
+export { parseReportReference };
 
 const TOKEN_URL = "https://www.warcraftlogs.com/oauth/token";
 const GQL = "https://www.warcraftlogs.com/api/v2/client";
@@ -12,18 +15,11 @@ const rateLimitSchema = z.object({
 
 let tokenCache: { value: string; exp: number } | null = null;
 
-export function parseReportReference(input: string): { code: string } | { error: string } {
-  const trimmed = input.trim();
-  const fromUrl = trimmed.match(/warcraftlogs\.com\/reports\/([A-Za-z0-9]{8,32})/i);
-  const code = fromUrl?.[1] ?? (/^[A-Za-z0-9]{8,32}$/.test(trimmed) ? trimmed : null);
-  if (!code) return { error: "Not a Warcraft Logs report code or supported report URL" };
-  return { code };
-}
-
 export async function warcraftLogsClientToken() {
   const cfg = warcraftLogsConfig();
   if (!cfg.configured) return { ok: false as const, error: "credentials_missing" };
-  if (tokenCache && tokenCache.exp > Date.now() + 30_000) return { ok: true as const, token: tokenCache.value };
+  if (tokenCache && tokenCache.exp > Date.now() + 30_000)
+    return { ok: true as const, token: tokenCache.value };
   const res = await fetch(TOKEN_URL, {
     method: "POST",
     headers: {
@@ -53,7 +49,9 @@ export async function queryWarcraftLogs<T>(query: string, variables: Record<stri
     data?: T & { rateLimitData?: unknown };
     errors?: { message: string }[];
   };
-  const rateLimit = rateLimitSchema.safeParse(json.data && (json.data as { rateLimitData?: unknown }).rateLimitData);
+  const rateLimit = rateLimitSchema.safeParse(
+    json.data && (json.data as { rateLimitData?: unknown }).rateLimitData,
+  );
   if (!res.ok || json.errors?.length) {
     return {
       ok: false as const,
@@ -61,7 +59,11 @@ export async function queryWarcraftLogs<T>(query: string, variables: Record<stri
       rateLimit: rateLimit.success ? rateLimit.data : null,
     };
   }
-  return { ok: true as const, data: json.data, rateLimit: rateLimit.success ? rateLimit.data : null };
+  return {
+    ok: true as const,
+    data: json.data,
+    rateLimit: rateLimit.success ? rateLimit.data : null,
+  };
 }
 
 export const RATE_LIMIT_QUERY = /* GraphQL */ `

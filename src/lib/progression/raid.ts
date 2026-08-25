@@ -11,9 +11,15 @@ export type RaidPlan = {
 export function buildRaidCenter(character: NormalizedCharacter, mode: RecommendationMode) {
   const season = getSeasonManifest();
   const encounters = season.raid.encounters.map((e) => {
-    const n = character.raidKills.find((k) => k.encounterKey === e.key && k.difficulty === "normal");
-    const h = character.raidKills.find((k) => k.encounterKey === e.key && k.difficulty === "heroic");
-    const m = character.raidKills.find((k) => k.encounterKey === e.key && k.difficulty === "mythic");
+    const n = character.raidKills.find(
+      (k) => k.encounterKey === e.key && k.difficulty === "normal",
+    );
+    const h = character.raidKills.find(
+      (k) => k.encounterKey === e.key && k.difficulty === "heroic",
+    );
+    const m = character.raidKills.find(
+      (k) => k.encounterKey === e.key && k.difficulty === "mythic",
+    );
     const locked = character.lockouts.find((l) => l.encounterKey === e.key && l.locked);
     let readiness: "ready" | "learn" | "stretch" = "learn";
     if (n?.killed && (h?.bestPercent ?? 0) >= 60) readiness = "ready";
@@ -26,7 +32,11 @@ export function buildRaidCenter(character: NormalizedCharacter, mode: Recommenda
       locked: Boolean(locked),
       readiness,
       pugFeasibility:
-        e.order <= 4 ? ("easy" as const) : e.order <= 6 ? ("moderate" as const) : ("stretch" as const),
+        e.order <= 4
+          ? ("easy" as const)
+          : e.order <= 6
+            ? ("moderate" as const)
+            : ("stretch" as const),
       nextAction: n?.killed
         ? h?.killed
           ? "Hold for a coordinated Heroic group — do not market Mythic as a casual PUG."
@@ -66,7 +76,8 @@ export function buildRaidCenter(character: NormalizedCharacter, mode: Recommenda
     {
       id: "heroic-prog",
       name: "Heroic progression plan",
-      honesty: "Heroic PUGs are slower. Nek'zali is killed; Entombed Sentinels is the next Heroic step.",
+      honesty:
+        "Heroic PUGs are slower. Nek'zali is killed; Entombed Sentinels is the next Heroic step.",
       targets: [
         {
           encounterKey: "entombed-sentinels",

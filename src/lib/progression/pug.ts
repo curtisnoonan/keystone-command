@@ -14,18 +14,48 @@ export function buildPugNavigator(
   character: NormalizedCharacter,
   applications: ApplicationRecord[],
 ) {
-  const weakest = [...character.dungeonBests].sort((a, b) => a.bestTimedScore - b.bestTimedScore)[0];
+  const weakest = [...character.dungeonBests].sort(
+    (a, b) => a.bestTimedScore - b.bestTimedScore,
+  )[0] ?? {
+    dungeonKey: getSeasonManifest().dungeons[0]?.key ?? "unknown",
+    bestTimedScore: 0,
+  };
   const dungeonName =
-    getSeasonManifest().dungeons.find((d) => d.key === weakest.dungeonKey)?.name ?? weakest.dungeonKey;
+    getSeasonManifest().dungeons.find((d) => d.key === weakest.dungeonKey)?.name ??
+    weakest.dungeonKey;
   const milestone = nextMilestone(character.mythicPlusRating);
 
   const factors = [
-    { label: "Item level", value: String(character.itemLevel), effect: "meets early Heroic / mid-key listings" },
-    { label: "Mythic+ rating", value: String(character.mythicPlusRating), effect: "below 2,000 Master; above 1,500 Conqueror" },
-    { label: "Weak dungeon", value: dungeonName, effect: "likely decline reason on that dungeon — estimate only" },
-    { label: "Enchants", value: character.missingEnchantSlots.length ? "boots missing" : "complete", effect: "visible readiness" },
-    { label: "Sockets", value: character.missingSocketSlots.length ? "neck empty" : "complete", effect: "visible readiness" },
-    { label: "Role demand", value: "ranged DPS", effect: "more listings than tanks, more competition than healers" },
+    {
+      label: "Item level",
+      value: String(character.itemLevel),
+      effect: "meets early Heroic / mid-key listings",
+    },
+    {
+      label: "Mythic+ rating",
+      value: String(character.mythicPlusRating),
+      effect: "below 2,000 Master; above 1,500 Conqueror",
+    },
+    {
+      label: "Weak dungeon",
+      value: dungeonName,
+      effect: "likely decline reason on that dungeon — estimate only",
+    },
+    {
+      label: "Enchants",
+      value: character.missingEnchantSlots.length ? "boots missing" : "complete",
+      effect: "visible readiness",
+    },
+    {
+      label: "Sockets",
+      value: character.missingSocketSlots.length ? "neck empty" : "complete",
+      effect: "visible readiness",
+    },
+    {
+      label: "Role demand",
+      value: "ranged DPS",
+      effect: "more listings than tanks, more competition than healers",
+    },
   ];
 
   const estimate = {
@@ -43,13 +73,33 @@ export function buildPugNavigator(
 
   const ladder = [
     { step: 1, title: "Fill the weak dungeon score", detail: `Time ${dungeonName} at +6/+7.` },
-    { step: 2, title: "Secure timed completions", detail: "Convert depleted history into timed badges." },
+    {
+      step: 2,
+      title: "Secure timed completions",
+      detail: "Convert depleted history into timed badges.",
+    },
     { step: 3, title: "Reach Vault thresholds", detail: "4/8 this week, then 8/8." },
     { step: 4, title: "Fix Logs Coach items", detail: "Starfall uptime and Voidscar interrupts." },
-    { step: 5, title: "Correct enchants and sockets", detail: "Boots and neck before the next apply streak." },
-    { step: 6, title: "Increase item level efficiently", detail: "Equip bag upgrades before spending crests." },
-    { step: 7, title: "Push your own key", detail: "Host Voidscar rather than applying into a decline loop." },
-    { step: 8, title: "Next seasonal milestone", detail: milestone ? `${milestone.name} at ${milestone.rating}` : "Hold rating" },
+    {
+      step: 5,
+      title: "Correct enchants and sockets",
+      detail: "Boots and neck before the next apply streak.",
+    },
+    {
+      step: 6,
+      title: "Increase item level efficiently",
+      detail: "Equip bag upgrades before spending crests.",
+    },
+    {
+      step: 7,
+      title: "Push your own key",
+      detail: "Host Voidscar rather than applying into a decline loop.",
+    },
+    {
+      step: 8,
+      title: "Next seasonal milestone",
+      detail: milestone ? `${milestone.name} at ${milestone.rating}` : "Hold rating",
+    },
   ];
 
   return {

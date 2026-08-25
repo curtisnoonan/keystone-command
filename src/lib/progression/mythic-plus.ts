@@ -33,19 +33,34 @@ function dungeonName(key: string) {
   return getSeasonManifest().dungeons.find((d) => d.key === key)?.name ?? key;
 }
 
-function scoreGap(bests: DungeonBest[]) {
-  const max = Math.max(...bests.map((b) => b.bestTimedScore));
-  return [...bests].sort((a, b) => a.bestTimedScore - b.bestTimedScore).map((b) => ({
-    ...b,
-    gap: max - b.bestTimedScore,
+function emptyBests(): DungeonBest[] {
+  return getSeasonManifest().dungeons.map((d) => ({
+    dungeonKey: d.key,
+    bestTimedLevel: null,
+    bestTimedScore: 0,
+    bestUntimedLevel: null,
+    highestCompleted: 0,
+    timedCount: 0,
+    untimedCount: 0,
   }));
+}
+
+function scoreGap(bests: DungeonBest[]) {
+  const rows = bests.length ? bests : emptyBests();
+  const max = Math.max(0, ...rows.map((b) => b.bestTimedScore));
+  return [...rows]
+    .sort((a, b) => a.bestTimedScore - b.bestTimedScore)
+    .map((b) => ({
+      ...b,
+      gap: max - b.bestTimedScore,
+    }));
 }
 
 export function buildMythicPlus(character: NormalizedCharacter, mode: RecommendationMode) {
   const season = getSeasonManifest();
   const gaps = scoreGap(character.dungeonBests);
-  const weakest = gaps[0];
-  const strongest = gaps[gaps.length - 1];
+  const weakest = gaps[0]!;
+  const strongest = gaps[gaps.length - 1]!;
   const next = season.milestones
     .filter((m) => typeof m.rating === "number")
     .find((m) => (m.rating ?? 0) > character.mythicPlusRating);
@@ -59,14 +74,19 @@ export function buildMythicPlus(character: NormalizedCharacter, mode: Recommenda
       targetRange: "+6 to +8",
       currentBest: weakest.bestTimedLevel
         ? `timed +${weakest.bestTimedLevel}`
-        : `untimed +${weakest.highestCompleted}`,
-      estimatedGain: "Largest missing dungeon contribution — qualitative, not a guaranteed point total",
+        : weakest.highestCompleted
+          ? `untimed +${weakest.highestCompleted}`
+          : "no timed or untimed result",
+      estimatedGain:
+        "Largest missing dungeon contribution — qualitative, not a guaranteed point total",
       utility: "Balance: Solar Beam, Remove Corruption, Rebirth, Typhoon",
-      readinessGaps: ["Interrupt coverage on caster packs", "Timed history is thin"],
+      readinessGaps: character.dungeonBests.length
+        ? ["Interrupt coverage on caster packs", "Timed history is thin"]
+        : ["No dungeon history on this snapshot"],
       gearTargets: ["Tier shoulders", "Neck socket"],
       composition: "Standard 1 tank / 1 healer / 3 DPS; poison/curse dispel valued",
       rationale: `${dungeonName(weakest.dungeonKey)} is the lowest timed score. Filling it moves overall rating more than pushing an already-timed +8.`,
-      confidence: 0.7,
+      confidence: character.dungeonBests.length ? 0.7 : 0.3,
       fallback: `If groups decline, run your own +${character.personalKeystone?.level ?? 7} ${dungeonName(character.personalKeystone?.dungeonKey ?? weakest.dungeonKey)}.`,
       qualitative: true,
     },
@@ -76,7 +96,9 @@ export function buildMythicPlus(character: NormalizedCharacter, mode: Recommenda
       dungeonKey: strongest.dungeonKey,
       dungeonName: dungeonName(strongest.dungeonKey),
       targetRange: `+${(strongest.bestTimedLevel ?? 7) + 1}`,
-      currentBest: `timed +${strongest.bestTimedLevel}`,
+      currentBest: strongest.bestTimedLevel
+        ? `timed +${strongest.bestTimedLevel}`
+        : "no timed result",
       estimatedGain: "Smaller rating, higher completion probability",
       utility: "Known route confidence",
       readinessGaps: [],
@@ -90,33 +112,33 @@ export function buildMythicPlus(character: NormalizedCharacter, mode: Recommenda
     {
       id: "loot",
       label: "Best Loot Target",
-      dungeonKey: "voidscar-arena",
-      dungeonName: "Voidscar Arena",
+      dungeonKey: weakest.dungeonKey,
+      dungeonName: dungeonName(weakest.dungeonKey),
       targetRange: "+8 to +10",
-      currentBest: "timed +5 / depleted +7",
+      currentBest: weakest.bestTimedLevel ? `timed +${weakest.bestTimedLevel}` : "no timed result",
       estimatedGain: "Loot + rating overlap",
       utility: "Battle rez still offered",
-      readinessGaps: ["Experience gap", "Logs interrupt finding"],
-      gearTargets: ["Tier shoulders"],
+      readinessGaps: ["Experience gap"],
+      gearTargets: ["Owned upgrades first"],
       composition: "Extra interrupt / stop wanted",
-      rationale: "Weakest score and a tier-shoulder candidate. Dual purpose for a limited session.",
+      rationale: "Weakest score is the dual-purpose target for a limited session.",
       confidence: 0.62,
-      fallback: "Altar of Fangs +8 if Voidscar listings are toxic or undersupplied.",
+      fallback: `${dungeonName(gaps[1]?.dungeonKey ?? weakest.dungeonKey)} if listings are poor.`,
       qualitative: true,
     },
     {
       id: "vault",
       label: "Best Vault Progress",
-      dungeonKey: "altar-of-fangs",
-      dungeonName: "Altar of Fangs",
+      dungeonKey: weakest.dungeonKey,
+      dungeonName: dungeonName(weakest.dungeonKey),
       targetRange: "+8 (any completion counts)",
       currentBest: `Vault ${character.vault.mythicPlusCompletions}/8`,
-      estimatedGain: "Fills dungeon-row slot 4→5 toward 8",
-      utility: "Short 30:00 timer",
+      estimatedGain: "Fills dungeon-row slot toward 1/4/8",
+      utility: "Any completable timer",
       readinessGaps: [],
       gearTargets: [],
       composition: "Any reasonable PUG",
-      rationale: `${character.vault.mythicPlusCompletions} dungeon completions this week. Slot thresholds are 1/4/8 (established structure; confirm with addon import).`,
+      rationale: `${character.vault.mythicPlusCompletions} dungeon completions this week. Slot thresholds are 1/4/8.`,
       confidence: 0.74,
       fallback: "Any dungeon at a completable level if the listing quality is better.",
       qualitative: true,
@@ -124,52 +146,59 @@ export function buildMythicPlus(character: NormalizedCharacter, mode: Recommenda
     {
       id: "own-key",
       label: "Best Own-Key Move",
-      dungeonKey: character.personalKeystone?.dungeonKey ?? "voidscar-arena",
-      dungeonName: dungeonName(character.personalKeystone?.dungeonKey ?? "voidscar-arena"),
+      dungeonKey: character.personalKeystone?.dungeonKey ?? weakest.dungeonKey,
+      dungeonName: dungeonName(character.personalKeystone?.dungeonKey ?? weakest.dungeonKey),
       targetRange: `+${character.personalKeystone?.level ?? 7}`,
-      currentBest: "Personal key imported from addon fixture",
-      estimatedGain: "Host control; listing quality is yours",
-      utility: "You set notes honestly — no deceptive ilvl",
-      readinessGaps: ["Need a tank at this key"],
+      currentBest: character.personalKeystone
+        ? "personal key imported"
+        : "no personal key imported",
+      estimatedGain: "Avoids apply-decline loops",
+      utility: "You control the listing",
+      readinessGaps: character.personalKeystone ? [] : ["Import the in-game key via addon"],
       gearTargets: [],
-      composition: "List as ranged DPS host; do not auto-invite via addon",
-      rationale: "Own key avoids application rejection on the weak dungeon.",
-      confidence: 0.68,
-      fallback: "Drop the key one level if the first list sits 10 minutes.",
+      composition: "Host, do not auto-list",
+      rationale: "Own-key hosting is a player action. This app never creates a listing.",
+      confidence: 0.58,
+      fallback: "Apply only after the search plan is copied — you click Group Finder.",
       qualitative: true,
     },
     {
       id: "practice",
       label: "Best Practice Run",
-      dungeonKey: "voidscar-arena",
-      dungeonName: "Voidscar Arena",
-      targetRange: "+6",
-      currentBest: "depleted +7",
-      estimatedGain: "Learning value, not rating",
-      utility: "Solar Beam practice",
-      readinessGaps: ["Mechanic familiarity"],
+      dungeonKey: weakest.dungeonKey,
+      dungeonName: dungeonName(weakest.dungeonKey),
+      targetRange: "+4 to +6",
+      currentBest: weakest.bestTimedLevel ? `timed +${weakest.bestTimedLevel}` : "no timed result",
+      estimatedGain: "Route reps, not rating",
+      utility: "Practice interrupts and defensives",
+      readinessGaps: [],
       gearTargets: [],
-      composition: "Low-pressure group",
-      rationale: "The Logs Coach finding is interrupt coverage here. A +6 is for execution, not score padding.",
-      confidence: 0.6,
-      fallback: "Watch a prior log instead if playtime is under 30 minutes.",
+      composition: "Low-stress PUG or friends",
+      rationale: "A lower key is the honest practice target when timed history is thin.",
+      confidence: 0.72,
+      fallback: "Stay in the dungeon you already know if the session is short.",
       qualitative: true,
     },
     {
       id: "stretch",
       label: "Stretch Goal",
-      dungeonKey: "murder-row",
-      dungeonName: "Murder Row",
-      targetRange: "+10",
-      currentBest: "timed +8",
-      estimatedGain: "Toward 2,000 Keystone Master — not guaranteed",
-      utility: "Long 34:00 timer",
-      readinessGaps: ["ilvl 301 may be declined", "Starfall uptime finding"],
-      gearTargets: ["Weapon already strong"],
-      composition: "Bloodlust/hero and battle rez still expected",
-      rationale: mode === "mythic-plus-push" ? "Push mode accepts decline risk." : "Only after the weak dungeon is filled.",
-      confidence: 0.38,
-      fallback: "Do not force a +10 if two listings decline — fill Voidscar first.",
+      dungeonKey: strongest.dungeonKey,
+      dungeonName: dungeonName(strongest.dungeonKey),
+      targetRange: `+${Math.max(10, (strongest.bestTimedLevel ?? 8) + 2)}`,
+      currentBest: strongest.bestTimedLevel
+        ? `timed +${strongest.bestTimedLevel}`
+        : "no timed result",
+      estimatedGain: "Optional; do not treat as required",
+      utility: "Only after the hole is filled",
+      readinessGaps: ["Stretch keys are decline-prone for this rating"],
+      gearTargets: [],
+      composition: "Coordinated group preferred",
+      rationale:
+        mode === "mythic-plus-push"
+          ? "Push mode still treats stretch keys as optional, not guaranteed."
+          : "Stretch keys wait until the weak dungeon is filled.",
+      confidence: 0.4,
+      fallback: "Return to the weak-dungeon plan if the first stretch listing looks hostile.",
       qualitative: true,
     },
   ];
@@ -177,34 +206,40 @@ export function buildMythicPlus(character: NormalizedCharacter, mode: Recommenda
   const sessions: SessionPlan[] = [
     {
       durationMinutes: 30,
-      primary: "Socket the neck, enchant or swap boots",
-      fallback: "Import addon snapshot if bags changed",
-      ownKey: "Hold the +7 Voidscar",
+      primary: "Socket, enchant, or equip owned upgrades",
+      fallback: "Import an addon snapshot if bags changed",
+      ownKey: character.personalKeystone
+        ? `Hold the +${character.personalKeystone.level}`
+        : "No personal key imported",
       purpose: "Close free power before a listing",
       estimatedMinutes: 20,
-      stopCondition: "Both quick wins done",
+      stopCondition: "Quick wins done",
     },
     {
       durationMinutes: 60,
-      primary: "Time a +6 or +7 Voidscar Arena",
-      fallback: "Altar of Fangs +8",
-      ownKey: "List personal +7 Voidscar",
+      primary: `Time ${dungeonName(weakest.dungeonKey)} in +6/+7`,
+      fallback: dungeonName(gaps[1]?.dungeonKey ?? weakest.dungeonKey),
+      ownKey: character.personalKeystone
+        ? `List personal +${character.personalKeystone.level}`
+        : "No personal key imported",
       purpose: "Fill the rating hole",
       estimatedMinutes: 50,
       stopCondition: "One completion or two depletes",
     },
     {
       durationMinutes: 90,
-      primary: "Voidscar + own-key, then one Vault +8",
-      fallback: "Two Altar of Fangs completions",
-      ownKey: "Voidscar +7",
-      purpose: "Rating + vault 5/8",
+      primary: `${dungeonName(weakest.dungeonKey)} then one Vault completion`,
+      fallback: "Two completable keys in the weak dungeon",
+      ownKey: character.personalKeystone
+        ? `+${character.personalKeystone.level}`
+        : "No personal key imported",
+      purpose: "Rating + vault progress",
       estimatedMinutes: 80,
       stopCondition: "Vault slot filled or 90 minutes",
     },
     {
       durationMinutes: 120,
-      primary: "Voidscar fill, then Normal raid bosses 5–6",
+      primary: `${dungeonName(weakest.dungeonKey)} fill, then the next Normal raid boss`,
       fallback: "Two more dungeon completions",
       ownKey: "Hold for a second key if the first times",
       purpose: "Mixed PUG night",
@@ -215,26 +250,23 @@ export function buildMythicPlus(character: NormalizedCharacter, mode: Recommenda
       durationMinutes: 180,
       primary: "Dungeon fill, Normal clear attempt, one log review",
       fallback: "Skip raid if tank listings are empty",
-      ownKey: "Start the night with the personal key",
+      ownKey: "Start the night with the personal key if imported",
       purpose: "Standard weeknight",
       estimatedMinutes: 170,
-      stopCondition: "AOTC is not tonight — stop after Sszorak wipes twice",
+      stopCondition: "Stop after two wipes on the unkilled Normal boss — AOTC is not tonight",
     },
   ];
 
   return {
     rating: character.mythicPlusRating,
-    nextMilestone: next,
+    nextMilestone: next ? { name: next.name, rating: next.rating as number } : null,
     dungeons: season.dungeons.map((d) => ({
-      ...d,
+      key: d.key,
+      name: d.name,
+      timerSeconds: d.timerSeconds,
       best: character.dungeonBests.find((b) => b.dungeonKey === d.key),
     })),
     options,
     sessions,
-    timedRate:
-      character.recentRuns.filter((r) => r.timed).length /
-      Math.max(1, character.recentRuns.length),
-    composition:
-      "Balance Druid utility (live abilities, not a required comp): Rebirth, Remove Corruption (curse/poison), Solar Beam, Typhoon, Innervate, off-heals. Do not prescribe a rigid 2-melee-2-ranged split unless a dungeon mechanic requires it.",
   };
 }

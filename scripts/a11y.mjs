@@ -1,71 +1,66 @@
 #!/usr/bin/env node
-/**
- * Automated accessibility checks on primary routes.
- * Uses Playwright DOM inspection. Does not claim axe coverage unless axe is installed.
- */
 import { chromium } from "playwright";
+import { AxeBuilder } from "@axe-core/playwright";
+import { startPreview } from "./serve-preview.mjs";
 
-const base = (process.env.A11Y_BASE_URL ?? "http://127.0.0.1:8080").replace(/\/$/, "");
+const routes = [
+  "/",
+  "/demo",
+  "/app",
+  "/app/gear",
+  "/app/mythic-plus",
+  "/app/raid",
+  "/app/logs",
+  "/app/pug",
+  "/app/weekly",
+  "/app/addon",
+  "/app/characters",
+  "/app/armory",
+  "/app/connections",
+  "/app/settings",
+  "/app/data-export",
+  "/about",
+  "/data-sources",
+  "/methodology",
+  "/status",
+  "/privacy",
+  "/terms",
+];
 
-let reachable = false;
+let preview = null;
+const external = process.env.A11Y_BASE_URL ?? process.env.E2E_BASE_URL;
 try {
-  const res = await fetch(base + "/", { signal: AbortSignal.timeout(4000) });
-  reachable = Boolean(res.ok);
-} catch {
-  reachable = false;
-}
-if (!reachable) {
-  console.log("test:a11y NOT_EXECUTED_PLATFORM_UNSUPPORTED — app server not reachable");
-  process.exit(2);
-}
-
-const routes = ["/", "/about", "/privacy", "/terms", "/status", "/login", "/app", "/app/gear", "/app/pug"];
-const browser = await chromium.launch({
-  headless: true,
-  args: ["--no-sandbox", "--disable-dev-shm-usage"],
-});
-const critical = [];
-
-for (const path of routes) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-  await page.goto(base + path, { waitUntil: "domcontentloaded", timeout: 30000 });
-  await page.waitForTimeout(600);
-  const issues = await page.evaluate(() => {
-    const out = [];
-    if (!document.documentElement.lang) out.push("html lang missing");
-    if (!document.querySelector("h1")) out.push("no h1");
-    if (!document.querySelector("main")) out.push("no main landmark");
-    for (const btn of document.querySelectorAll("button")) {
-      const name = (btn.getAttribute("aria-label") || btn.getAttribute("aria-labelledby") || btn.textContent || "").trim();
-      if (!name) out.push("unnamed button");
-    }
-    for (const a of document.querySelectorAll("a")) {
-      const name = (a.getAttribute("aria-label") || a.textContent || "").trim();
-      const hasAltImg = Boolean(a.querySelector("img[alt]"));
-      if (!name && !hasAltImg && a.getAttribute("href")) out.push("unnamed link");
-    }
-    for (const img of document.querySelectorAll("img")) {
-      if (!img.hasAttribute("alt")) out.push("img missing alt");
-    }
-    return out;
+  if (!external) preview = await startPreview();
+  const origin = (preview?.base ?? external).replace(/\/$/, "");
+  const browser = await chromium.launch({
+    headless: true,
+    args: ["--no-sandbox", "--disable-dev-shm-usage"],
   });
-  await page.keyboard.press("Tab");
-  const focusedTag = await page.evaluate(() => document.activeElement?.tagName ?? "NONE");
-  if (focusedTag === "BODY" || focusedTag === "HTML" || focusedTag === "NONE") {
-    // Skip-to-content or first control should take focus; BODY means no tab stop yet.
-    // Not always critical on pages with only in-flow links after first Tab into skip link.
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const violations = [];
+  for (const path of routes) {
+    const page = await context.newPage();
+    await page.goto(origin + path, { waitUntil: "domcontentloaded", timeout: 45000 });
+    await page.getByRole("heading", { level: 1 }).first().waitFor({ timeout: 20000 });
+    const results = await new AxeBuilder({ page }).analyze();
+    for (const v of results.violations) {
+      if (v.impact === "critical" || v.impact === "serious") {
+        violations.push(`${path}: ${v.id} (${v.impact}) ${v.help}`);
+      }
+    }
+    await page.close();
   }
-  for (const issue of issues) {
-    critical.push(`${path}: ${issue}`);
+  await context.close();
+  await browser.close();
+  if (violations.length) {
+    console.error(`test:a11y FAIL — ${violations.length} critical/serious`);
+    for (const v of violations) console.error("-", v);
+    process.exit(1);
   }
-  await page.close();
-}
-
-await browser.close();
-
-if (critical.length) {
-  console.error("test:a11y FAIL");
-  for (const c of critical) console.error("-", c);
+  console.log(`test:a11y PASS — axe-core, 0 critical/serious on ${routes.length} routes`);
+} catch (err) {
+  console.error("test:a11y FAIL", err instanceof Error ? err.message : err);
   process.exit(1);
+} finally {
+  if (preview) await preview.stop();
 }
-console.log(`test:a11y PASS — ${routes.length} routes, heading/name/landmark/alt checks`);

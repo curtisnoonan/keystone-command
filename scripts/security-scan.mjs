@@ -55,7 +55,10 @@ function walk(dir) {
   }
   for (const ent of entries) {
     if (ent.name.startsWith(".") && ent.name !== ".env.example") {
-      if (ent.isDirectory() && (ent.name === ".vercel" || ent.name === ".git" || ent.name === ".grok")) {
+      if (
+        ent.isDirectory() &&
+        (ent.name === ".vercel" || ent.name === ".git" || ent.name === ".grok")
+      ) {
         if (ent.name === ".vercel") walk(join(dir, ent.name));
         continue;
       }

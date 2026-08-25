@@ -2,16 +2,35 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useCommandView } from "@/lib/hooks/use-command-view";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { SourceGate, type ReadyEnvelope } from "@/components/layout/source-gate";
+import { CopyButton } from "@/components/ui/copy-button";
 import { formatDuration, formatNumber } from "@/lib/utils";
+import { useCommandStore } from "@/lib/store/command-store";
 import { useState } from "react";
 
 export const Route = createFileRoute("/app/mythic-plus")({ component: MythicPage });
 
 function MythicPage() {
-  const view = useCommandView();
-  const mp = view.mythicPlus;
-  const [duration, setDuration] = useState(60);
-  const plan = mp.sessions.find((s) => s.durationMinutes === duration) ?? mp.sessions[1];
+  const envelope = useCommandView();
+  return <SourceGate envelope={envelope}>{(view) => <Ready view={view} />}</SourceGate>;
+}
+
+function Ready({ view }: { view: ReadyEnvelope }) {
+  const mp = view.engines.mythicPlus;
+  const custom = useCommandStore((s) => s.customSessionMinutes);
+  const setCustom = useCommandStore((s) => s.setCustomSessionMinutes);
+  const [duration, setDuration] = useState(custom ?? 60);
+  const plan = mp.sessions.find((s) => s.durationMinutes === duration) ?? {
+    durationMinutes: duration,
+    purpose: `Custom ${duration}-minute session`,
+    primary: mp.options[0]?.dungeonName ?? "Weakest dungeon",
+    fallback: mp.options[1]?.dungeonName ?? "Next weakest",
+    ownKey: view.character.personalKeystone
+      ? `Push personal +${view.character.personalKeystone.level}`
+      : "No personal key imported",
+    estimatedMinutes: duration,
+    stopCondition: "Stop after the timed upgrade or the hour budget.",
+  };
   return (
     <div className="space-y-6">
       <h1 className="font-display text-3xl">Mythic+ Command</h1>
@@ -19,7 +38,11 @@ function MythicPage() {
         Rating {formatNumber(mp.rating)}
         {mp.nextMilestone ? ` · next ${mp.nextMilestone.name} at ${mp.nextMilestone.rating}` : ""}
       </p>
-      <div className="overflow-x-auto rounded-xl border border-border">
+      <div
+        className="overflow-x-auto rounded-xl border border-border"
+        tabIndex={0}
+        aria-label="Season 2 dungeon scores"
+      >
         <table className="w-full min-w-[720px] text-left text-sm">
           <caption className="sr-only">Season 2 dungeon scores</caption>
           <thead className="bg-bg-subtle text-muted">
@@ -57,7 +80,6 @@ function MythicPage() {
             </p>
             <p className="mt-1 text-sm text-muted">{o.rationale}</p>
             <p className="mt-2 text-xs text-subtle">Fallback: {o.fallback}</p>
-            <p className="mt-2 text-xs">Gain is qualitative — rating is not guaranteed.</p>
           </Card>
         ))}
       </div>
@@ -67,25 +89,46 @@ function MythicPage() {
           <button
             key={m}
             type="button"
-            onClick={() => setDuration(m)}
+            onClick={() => {
+              setDuration(m);
+              setCustom(m);
+            }}
             className={`min-h-11 rounded-full border px-3 text-sm ${duration === m ? "border-accent bg-accent/15" : "border-border text-muted"}`}
           >
             {m >= 120 ? `${m / 60} hours` : `${m} min`}
           </button>
         ))}
       </div>
-      {plan ? (
-        <Card>
-          <CardTitle>{plan.purpose}</CardTitle>
-          <ul className="mt-3 space-y-1 text-sm text-muted">
-            <li>Primary: {plan.primary}</li>
-            <li>Fallback: {plan.fallback}</li>
-            <li>Own-key: {plan.ownKey}</li>
-            <li>Stop: {plan.stopCondition}</li>
-          </ul>
-        </Card>
-      ) : null}
-      <p className="text-sm text-muted">{mp.composition}</p>
+      <label className="block text-sm">
+        Custom minutes
+        <input
+          type="number"
+          min={15}
+          max={300}
+          className="ml-2 min-h-11 w-24 rounded-md border border-border bg-bg px-2"
+          value={duration}
+          onChange={(e) => {
+            const value = Number(e.target.value);
+            setDuration(value);
+            setCustom(value);
+          }}
+        />
+      </label>
+      <Card>
+        <CardTitle>{plan.purpose}</CardTitle>
+        <ul className="mt-3 space-y-1 text-sm text-muted">
+          <li>Primary: {plan.primary}</li>
+          <li>Fallback: {plan.fallback}</li>
+          <li>Own key: {plan.ownKey}</li>
+          <li>Stop: {plan.stopCondition}</li>
+        </ul>
+        <div className="mt-4">
+          <CopyButton
+            text={`${plan.primary} · ${duration} min · ranged DPS · Balance Druid`}
+            label="Copy Search Criteria"
+          />
+        </div>
+      </Card>
     </div>
   );
 }

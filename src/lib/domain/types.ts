@@ -1,6 +1,19 @@
-export type OperatingMode = "LIVE" | "DEMO" | "DEGRADED";
+export type OperatingMode =
+  "LIVE" | "DEMO" | "DEGRADED" | "ACTIVATION_REQUIRED" | "LOADING" | "ERROR";
 
-export type Freshness = "FRESH" | "CACHED" | "STALE" | "UNAVAILABLE" | "NEVER_CONNECTED";
+export type SourceType = "demo" | "live" | "degraded" | "activation_required" | "loading" | "error";
+
+export type DataSourceStatus =
+  | "DEMO_FIXTURE"
+  | "LIVE_FRESH"
+  | "LIVE_CACHED"
+  | "LIVE_STALE"
+  | "UNAVAILABLE"
+  | "ACTIVATION_REQUIRED"
+  | "NEVER_CONNECTED";
+
+export type Freshness =
+  "FRESH" | "CACHED" | "STALE" | "UNAVAILABLE" | "NEVER_CONNECTED" | "DEMO_SNAPSHOT";
 
 export type ProviderId = "blizzard" | "raiderio" | "warcraftlogs" | "addon" | "user" | "demo";
 
@@ -37,6 +50,19 @@ export type Slot =
   | "offhand";
 
 export type UpgradeTrackKey = "adventurer" | "veteran" | "champion" | "hero" | "myth";
+
+export type ScoreWeights = {
+  power: number;
+  confidence: number;
+  feasibility: number;
+  time: number;
+  mythic: number;
+  raid: number;
+  survivability: number;
+  currency: number;
+  milestone: number;
+  lockout: number;
+};
 
 export type Provenance = {
   provider: ProviderId;
@@ -224,10 +250,18 @@ export type ProviderHealth = {
   lastSuccessAt?: string;
   lastError?: string;
   freshness: Freshness;
+  component:
+    "HEALTHY" | "DEGRADED" | "UNCONFIGURED" | "ACTIVATION_REQUIRED" | "UNAVAILABLE" | "UNKNOWN";
   rateLimit?: {
     limit?: number;
     remaining?: number;
     resetAt?: string;
     source: "response-header" | "payload" | "unknown";
   };
+};
+
+export type LiveSnapshot = {
+  character: NormalizedCharacter;
+  capturedAt: string;
+  providers: ProviderId[];
 };
