@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
 import { useCommandView } from "@/lib/hooks/use-command-view";
 import { useCommandStore } from "@/lib/store/command-store";
-import { deleteLiveAccount } from "@/lib/server/account";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { useState } from "react";
 
@@ -108,11 +107,12 @@ function ExportPage() {
               disabled={!confirmLive}
               onClick={async () => {
                 try {
-                  const result = (await deleteLiveAccount()) as {
-                    status?: string;
-                    message?: string;
-                  };
-                  setLiveMsg(result.message ?? result.status ?? "Deletion finished");
+                  const res = await fetch("/api/account/delete", {
+                    method: "POST",
+                    credentials: "same-origin",
+                  });
+                  const result = (await res.json()) as { status?: string; message?: string };
+                  setLiveMsg(result.message ?? result.status ?? `HTTP ${res.status}`);
                 } catch (err) {
                   setLiveMsg(
                     err instanceof Error

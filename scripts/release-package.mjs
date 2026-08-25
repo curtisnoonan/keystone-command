@@ -66,7 +66,7 @@ writeFileSync(join(root, "release/SHA256SUMS"), sums);
 const manifest = {
   product: "Keystone Command",
   version: "1.0.1",
-  buildId: "kc-2026-08-24-101",
+  buildId: "kc-2026-08-25-101",
   generatedAt: new Date().toISOString(),
   files: files.map((f) => ({
     path: f,

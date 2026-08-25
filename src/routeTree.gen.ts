@@ -33,6 +33,7 @@ import { Route as AppPugRouteImport } from './routes/app/pug'
 import { Route as AppRaidRouteImport } from './routes/app/raid'
 import { Route as AppSettingsRouteImport } from './routes/app/settings'
 import { Route as AppWeeklyRouteImport } from './routes/app/weekly'
+import { Route as ApiAccountDeleteRouteImport } from './routes/api/account/delete'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as AppCharacterIdRouteImport } from './routes/app/character.$id'
 import { Route as ApiOauthBlizzardCallbackRouteImport } from './routes/api/oauth/blizzard/callback'
@@ -162,6 +163,11 @@ const AppWeeklyRoute = AppWeeklyRouteImport.update({
   path: '/weekly',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiAccountDeleteRoute = ApiAccountDeleteRouteImport.update({
+  id: '/api/account/delete',
+  path: '/api/account/delete',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -233,6 +239,7 @@ export interface FileRoutesByFullPath {
   '/app/settings': typeof AppSettingsRoute
   '/app/weekly': typeof AppWeeklyRoute
   '/app/': typeof AppIndexRoute
+  '/api/account/delete': typeof ApiAccountDeleteRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/app/character/$id': typeof AppCharacterIdRoute
   '/api/oauth/blizzard/callback': typeof ApiOauthBlizzardCallbackRoute
@@ -266,6 +273,7 @@ export interface FileRoutesByTo {
   '/app/settings': typeof AppSettingsRoute
   '/app/weekly': typeof AppWeeklyRoute
   '/app': typeof AppIndexRoute
+  '/api/account/delete': typeof ApiAccountDeleteRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/app/character/$id': typeof AppCharacterIdRoute
   '/api/oauth/blizzard/callback': typeof ApiOauthBlizzardCallbackRoute
@@ -301,6 +309,7 @@ export interface FileRoutesById {
   '/app/settings': typeof AppSettingsRoute
   '/app/weekly': typeof AppWeeklyRoute
   '/app/': typeof AppIndexRoute
+  '/api/account/delete': typeof ApiAccountDeleteRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/app/character/$id': typeof AppCharacterIdRoute
   '/api/oauth/blizzard/callback': typeof ApiOauthBlizzardCallbackRoute
@@ -337,6 +346,7 @@ export interface FileRouteTypes {
     | '/app/settings'
     | '/app/weekly'
     | '/app/'
+    | '/api/account/delete'
     | '/api/auth/$'
     | '/app/character/$id'
     | '/api/oauth/blizzard/callback'
@@ -370,6 +380,7 @@ export interface FileRouteTypes {
     | '/app/settings'
     | '/app/weekly'
     | '/app'
+    | '/api/account/delete'
     | '/api/auth/$'
     | '/app/character/$id'
     | '/api/oauth/blizzard/callback'
@@ -404,6 +415,7 @@ export interface FileRouteTypes {
     | '/app/settings'
     | '/app/weekly'
     | '/app/'
+    | '/api/account/delete'
     | '/api/auth/$'
     | '/app/character/$id'
     | '/api/oauth/blizzard/callback'
@@ -426,6 +438,7 @@ export interface RootRouteChildren {
   StatusRoute: typeof StatusRoute
   TermsRoute: typeof TermsRoute
   ApiHealthRoute: typeof ApiHealthRoute
+  ApiAccountDeleteRoute: typeof ApiAccountDeleteRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiOauthBlizzardCallbackRoute: typeof ApiOauthBlizzardCallbackRoute
   ApiOauthBlizzardDisconnectRoute: typeof ApiOauthBlizzardDisconnectRoute
@@ -605,6 +618,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppWeeklyRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/account/delete': {
+      id: '/api/account/delete'
+      path: '/api/account/delete'
+      fullPath: '/api/account/delete'
+      preLoaderRoute: typeof ApiAccountDeleteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -712,6 +732,7 @@ const rootRouteChildren: RootRouteChildren = {
   StatusRoute: StatusRoute,
   TermsRoute: TermsRoute,
   ApiHealthRoute: ApiHealthRoute,
+  ApiAccountDeleteRoute: ApiAccountDeleteRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiOauthBlizzardCallbackRoute: ApiOauthBlizzardCallbackRoute,
   ApiOauthBlizzardDisconnectRoute: ApiOauthBlizzardDisconnectRoute,

@@ -1,6 +1,3 @@
-import { existsSync } from "node:fs";
-import { execFileSync } from "node:child_process";
-
 export const RELEASE = {
   product: "Keystone Command",
   version: "1.0.1",
@@ -22,24 +19,12 @@ export type ReleaseMetadata = typeof RELEASE & {
 
 const PROCESS_STARTED_AT = new Date().toISOString();
 
-function gitRev(arg: string): string | null {
-  if (!existsSync(".git")) return null;
-  try {
-    return execFileSync("git", ["rev-parse", arg], {
-      encoding: "utf8",
-      timeout: 2000,
-    }).trim();
-  } catch {
-    return null;
-  }
-}
-
 export function getReleaseMetadata(): ReleaseMetadata {
   return {
     ...RELEASE,
-    implementationCommit: process.env.KEYSTONE_IMPLEMENTATION_COMMIT ?? gitRev("HEAD") ?? null,
+    implementationCommit: process.env.KEYSTONE_IMPLEMENTATION_COMMIT ?? null,
     publishedCommit: process.env.KEYSTONE_PUBLISHED_COMMIT ?? null,
-    sourceTreeSha256: process.env.KEYSTONE_SOURCE_TREE_SHA256 ?? gitRev("HEAD^{tree}") ?? null,
+    sourceTreeSha256: process.env.KEYSTONE_SOURCE_TREE_SHA256 ?? null,
     buildTimestamp: process.env.KEYSTONE_BUILD_TIMESTAMP ?? PROCESS_STARTED_AT,
   };
 }
