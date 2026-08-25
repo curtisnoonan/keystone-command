@@ -1,8 +1,8 @@
 {
   "product": "Keystone Command",
   "version": "1.0.1",
-  "buildId": "kc-2026-08-24-101",
-  "generatedAt": "2026-08-25T03:39:32.477Z",
+  "buildId": "kc-2026-08-25-101",
+  "generatedAt": "2026-08-25T06:15:34.083Z",
   "files": [
     {
       "path": "release/KeystoneCommandBridge.zip",
@@ -11,8 +11,8 @@
     },
     {
       "path": "release/keystone-command-source.zip",
-      "sha256": "8f8d9e7ce518dfd654ad6f8323f50b226211610905aa4525742ecb0eff35594c",
-      "bytes": 389650
+      "sha256": "bd9ac892cd8531ae7eb2c0d440b130f1d90241511d354c3bbee13a94768020a2",
+      "bytes": 402677
     }
   ]
 }

@@ -1,17 +1,42 @@
 {
+  "product": "Keystone Command",
+  "version": "1.0.1",
+  "buildId": "kc-2026-08-25-101",
+  "generatedAt": "2026-08-25T06:14:03.762Z",
+  "isolationProven": false,
+  "deploymentTrack": "TRACK_B_PUBLISHED_DEMO_PLUS_EXPORTED_FULL_STACK",
   "blizzard": {
-    "implementation": "IMPLEMENTED_UNVERIFIED",
-    "live": "NOT_CONFIGURED",
-    "oauth": "BLOCKED_PLATFORM"
+    "implementation": "VERIFIED_WITH_FIXTURES",
+    "contract": "PASS",
+    "configuration": "NOT_CONFIGURED",
+    "publicApiLive": "NOT_EXECUTED_EXTERNAL_CREDENTIAL_REQUIRED",
+    "accountOAuthLive": "BLOCKED_PLATFORM",
+    "characterDataLive": "NOT_EXECUTED_EXTERNAL_CREDENTIAL_REQUIRED",
+    "lastSmoke": "confidential OAuth disabled; isolationProven=false"
   },
   "raiderio": {
-    "implementation": "IMPLEMENTED_UNVERIFIED",
-    "publicApi": "NOT_EXECUTED_IN_THIS_COMMAND",
-    "character": "LIVE_CHARACTER_DATA_NOT_TESTED_NO_AUTHORIZED_CHARACTER"
+    "implementation": "VERIFIED_WITH_FIXTURES",
+    "contract": "PASS",
+    "publicConnectivity": "LIVE_CONNECTIVITY_VERIFIED",
+    "staticDataLive": "LIVE_STATIC_DATA_VERIFIED",
+    "characterDataLive": "LIVE_CHARACTER_DATA_NOT_TESTED_NO_AUTHORIZED_CHARACTER",
+    "rateLimitSource": "response headers from public API",
+    "lastSmoke": "scripts/raiderio-smoke.mjs"
   },
   "warcraftlogs": {
-    "implementation": "IMPLEMENTED_UNVERIFIED",
-    "live": "NOT_CONFIGURED",
-    "oauth": "BLOCKED_PLATFORM"
+    "implementation": "VERIFIED_WITH_FIXTURES",
+    "contract": "PASS",
+    "configuration": "NOT_CONFIGURED",
+    "publicGraphqlLive": "NOT_EXECUTED_EXTERNAL_CREDENTIAL_REQUIRED",
+    "privateOAuthLive": "BLOCKED_PLATFORM",
+    "characterReportLive": "NOT_EXECUTED_EXTERNAL_CREDENTIAL_REQUIRED",
+    "rateLimitSource": "dynamic rateLimitData in GraphQL adapter",
+    "lastSmoke": "fixture only"
+  },
+  "dataBoundaries": {
+    "demoFixture": "VERIFIED_WITH_FIXTURES",
+    "degradedMode": "PASS",
+    "fixtureLiveSeparation": "PASS",
+    "fixtureSentinelTest": "PASS"
   }
 }
