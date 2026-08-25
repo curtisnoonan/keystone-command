@@ -313,7 +313,7 @@ try {
   cover(31, /cleared|reset/i.test(await page.locator("body").innerText()), "reset");
 
   await gotoReady(page, origin, "/app/connections", /Connections/);
-  await page.getByRole("button", { name: /Connect Battle.net/i }).click();
+  await page.getByRole("button", { name: "Connect Battle.net account" }).click();
   await page.waitForTimeout(500);
   cover(
     32,
