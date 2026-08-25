@@ -1,50 +1,17 @@
 {
-  "product": "Keystone Command",
-  "buildId": "kc-2026-08-24",
-  "track": "PUBLISHED_DEMO_PLUS_EXPORTED_FULL_STACK",
-  "timestamp": "2026-08-24T23:53:00Z",
-  "providers": {
-    "blizzard": {
-      "adapter": "IMPLEMENTED_UNVERIFIED",
-      "liveState": "BLOCKED_EXTERNAL_ACTIVATION",
-      "authFlows": {
-        "clientCredentials": "implemented; used for public Profile/Game Data after character selection",
-        "authorizationCode": "implemented at /api/oauth/blizzard/callback; scope wow.profile; no invented refresh token",
-        "pkce": "not enabled; not documented for this confidential client type"
-      },
-      "contractTests": "PASS",
-      "liveSmoke": "NOT_EXECUTED_EXTERNAL_CREDENTIAL_REQUIRED",
-      "notes": "BLIZZARD_CLIENT_ID and BLIZZARD_CLIENT_SECRET unset. Direct Armory lookup returns credentials-missing rather than mixing demo data. User-token expiry disables account-character discovery only; public Armory refresh uses application credentials."
-    },
-    "raiderio": {
-      "adapter": "VERIFIED_WITH_FIXTURES",
-      "liveState": "BLOCKED_EXTERNAL_ACTIVATION",
-      "seasonSlug": "season-mn-2",
-      "expansionId": 11,
-      "blizzardSeasonId": 18,
-      "contractTests": "PASS",
-      "liveSmoke": "NOT_EXECUTED_EXTERNAL_CREDENTIAL_REQUIRED",
-      "notes": "Official developer API; no mandatory key in current docs. Requests belong on the server even when unauthenticated. Rate limits read from response headers; 200 req/min is not hardcoded as an invariant. Attribution required. Static-data season mapping verified at build time."
-    },
-    "warcraftlogs": {
-      "adapter": "IMPLEMENTED_UNVERIFIED",
-      "liveState": "BLOCKED_EXTERNAL_ACTIVATION",
-      "api": "GraphQL v2",
-      "rateLimit": "rateLimitData queried dynamically; no hardcoded 3600 points/hour",
-      "privateReports": "user authorization flow implemented; encrypted storage requires DATA_ENCRYPTION_KEY",
-      "contractTests": "PASS",
-      "liveSmoke": "NOT_EXECUTED_EXTERNAL_CREDENTIAL_REQUIRED",
-      "ssrf": "report parser accepts codes and warcraftlogs.com URLs only",
-      "notes": "WARCRAFTLOGS_CLIENT_ID and WARCRAFTLOGS_CLIENT_SECRET unset. Zone IDs resolved at runtime, not seeded as placeholders."
-    }
+  "blizzard": {
+    "implementation": "IMPLEMENTED_UNVERIFIED",
+    "live": "NOT_CONFIGURED",
+    "oauth": "BLOCKED_PLATFORM"
   },
-  "demoFixture": {
-    "state": "VERIFIED_WITH_FIXTURES",
-    "character": "Nyxara Hollowsong",
-    "notes": "Synthetic level-90 Balance Druid. Not a real player. Banner DEMO DATA — NOT A REAL CHARACTER."
+  "raiderio": {
+    "implementation": "IMPLEMENTED_UNVERIFIED",
+    "publicApi": "NOT_EXECUTED_IN_THIS_COMMAND",
+    "character": "LIVE_CHARACTER_DATA_NOT_TESTED_NO_AUTHORIZED_CHARACTER"
   },
-  "degradedMode": {
-    "state": "IMPLEMENTED_UNVERIFIED",
-    "notes": "Providers fail independently. No silent fixture substitution into a live character."
+  "warcraftlogs": {
+    "implementation": "IMPLEMENTED_UNVERIFIED",
+    "live": "NOT_CONFIGURED",
+    "oauth": "BLOCKED_PLATFORM"
   }
 }

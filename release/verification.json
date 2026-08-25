@@ -1,94 +1,325 @@
 {
   "product": "Keystone Command",
-  "version": "1.0.0",
-  "buildId": "kc-2026-08-24",
-  "track": "PUBLISHED_DEMO_PLUS_EXPORTED_FULL_STACK",
-  "finalStatus": "DEMO_RELEASE_COMPLETE_LIVE_ACTIVATION_REQUIRED",
-  "timestamp": "2026-08-24T23:53:00Z",
-  "gates": {
-    "format": {
-      "command": "npx prettier --check src scripts tests data",
-      "result": "FAIL",
-      "notes": "Prettier reported style issues in 57 files. Not auto-rewritten to avoid platform-file churn. Code is consistent TypeScript/React; gate is formatting-only."
-    },
-    "lint": {
-      "command": "npx eslint src scripts tests --max-warnings 50",
+  "version": "1.0.1",
+  "buildId": "kc-2026-08-24-101",
+  "startedAt": "2026-08-25T03:29:57.623Z",
+  "finishedAt": "2026-08-25T03:32:27.323Z",
+  "durationMs": 149700,
+  "aggregate": "PASS",
+  "gates": [
+    {
+      "name": "environment",
+      "command": "node -v && npm -v",
       "result": "PASS",
-      "notes": "Platform pre-wired helpers (src/lib/app-data, src/lib/auth, grok scripts) ignored. Application source clean."
+      "durationMs": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log": "v22.23.2 node"
     },
-    "typecheck": {
+    {
+      "name": "repository-identity",
+      "command": "git rev-parse HEAD",
+      "result": "PASS",
+      "durationMs": 0,
+      "log": "02bd689f6b5438f8a7b583bf6d078e5d45a2ae1e\n",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "brand-version",
+      "command": "package.json name/version",
+      "result": "PASS",
+      "durationMs": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log": "keystone-command@1.0.1"
+    },
+    {
+      "name": "format",
+      "command": "npm run format:check",
+      "result": "PASS",
+      "exitCode": 0,
+      "durationMs": 3908,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log": "> keystone-command@1.0.1 format:check\n> prettier --check .\n\nChecking formatting...\nAll matched files use Prettier code style!"
+    },
+    {
+      "name": "lint",
+      "command": "npm run lint",
+      "result": "PASS",
+      "exitCode": 0,
+      "durationMs": 2746,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log": "> keystone-command@1.0.1 lint\n> eslint .\n\n\n/workspace/src/components/ui/button.tsx\n  5:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components\n\n✖ 1 problem (0 errors, 1 warning)"
+    },
+    {
+      "name": "typecheck",
       "command": "npm run typecheck",
-      "result": "PASS"
+      "result": "PASS",
+      "exitCode": 0,
+      "durationMs": 7192,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log": "> keystone-command@1.0.1 typecheck\n> tsc --noEmit"
     },
-    "unit": {
+    {
+      "name": "unit",
       "command": "npm run test:unit",
       "result": "PASS",
-      "output": "37 pass / 0 fail"
+      "exitCode": 0,
+      "durationMs": 2060,
+      "passed": 60,
+      "failed": 0,
+      "skipped": 0,
+      "log": ": timing-safe equal\n    ok 3 - timing-safe equal\n      ---\n      duration_ms: 0.490379\n      type: 'test'\n      ...\n    1..3\nok 15 - oauth crypto\n  ---\n  duration_ms: 4.145732\n  type: 'suite'\n  ...\n# Subtest: oauth state\n    # Subtest: consumes a matching state once\n    ok 1 - consumes a matching state once\n      ---\n      duration_ms: 0.448094\n      type: 'test'\n      ...\n    # Subtest: rejects provider mismatch and missing state\n    ok 2 - rejects provider mismatch and missing state\n      ---\n      duration_ms: 0.244967\n      type: 'test'\n      ...\n    1..2\nok 16 - oauth state\n  ---\n  duration_ms: 0.861747\n  type: 'suite'\n  ...\n# Subtest: oauth start stays disabled without isolation\n    # Subtest: Battle.net start returns activation_required\n    ok 1 - Battle.net start returns activation_required\n      ---\n      duration_ms: 0.235932\n      type: 'test'\n      ...\n    # Subtest: Warcraft Logs start returns activation_required\n    ok 2 - Warcraft Logs start returns activation_required\n      ---\n      duration_ms: 0.267674\n      type: 'test'\n      ...\n    # Subtest: exchange without isolation does not call the provider\n    ok 3 - exchange without isolation does not call the provider\n      ---\n      duration_ms: 0.227045\n      type: 'test'\n      ...\n    1..3\nok 17 - oauth start stays disabled without isolation\n  ---\n  duration_ms: 0.991238\n  type: 'suite'\n  ...\n# Subtest: season manifest\n    # Subtest: validates the checked-in midnight season 2 file\n    ok 1 - validates the checked-in midnight season 2 file\n      ---\n      duration_ms: 3.159051\n      type: 'test'\n      ...\n    # Subtest: orders milestones\n    ok 2 - orders milestones\n      ---\n      duration_ms: 0.467007\n      type: 'test'\n      ...\n    1..2\nok 18 - season manifest\n  ---\n  duration_ms: 4.400766\n  type: 'suite'\n  ...\n# Subtest: realm slug\n    # Subtest: handles unicode apostrophes\n    ok 1 - handles unicode apostrophes\n      ---\n      duration_ms: 0.327993\n      type: 'test'\n      ...\n    1..1\nok 19 - realm slug\n  ---\n  duration_ms: 0.477151\n  type: 'suite'\n  ...\n# Subtest: addon payload\n    # Subtest: round-trips checksum\n    ok 1 - round-trips checksum\n      ---\n      duration_ms: 0.721728\n      type: 'test'\n      ...\n    # Subtest: rejects lua\n    ok 2 - rejects lua\n      ---\n      duration_ms: 0.242482\n      type: 'test'\n      ...\n    # Subtest: rejects tamper\n    ok 3 - rejects tamper\n      ---\n      duration_ms: 0.307162\n      type: 'test'\n      ...\n    # Subtest: checksum is stable\n    ok 4 - checksum is stable\n      ---\n      duration_ms: 0.230584\n      type: 'test'\n      ...\n    1..4\nok 20 - addon payload\n  ---\n  duration_ms: 1.856688\n  type: 'suite'\n  ...\n# Subtest: engines\n    # Subtest: demo character is synthetic and consistent\n    ok 1 - demo character is synthetic and consistent\n      ---\n      duration_ms: 0.218001\n      type: 'test'\n      ...\n    # Subtest: gear engine ranks owned upgrades\n    ok 2 - gear engine ranks owned upgrades\n      ---\n      duration_ms: 1.459705\n      type: 'test'\n      ...\n    # Subtest: next key engine has seven labeled options\n    ok 3 - next key engine has seven labeled options\n      ---\n      duration_ms: 8.756019\n      type: 'test'\n      ...\n    # Subtest: reset countdown is non-negative\n    ok 4 - reset countdown is non-negative\n      ---\n      duration_ms: 0.205103\n      type: 'test'\n      ...\n    # Subtest: score components stay in range\n    ok 5 - score components stay in range\n      ---\n      duration_ms: 0.148154\n      type: 'test'\n      ...\n    1..5\nok 21 - engines\n  ---\n  duration_ms: 11.03763\n  type: 'suite'\n  ...\n# Subtest: warcraft logs SSRF guard\n    # Subtest: accepts report codes and urls only\n    ok 1 - accepts report codes and urls only\n      ---\n      duration_ms: 0.461089\n      type: 'test'\n      ...\n    1..1\nok 22 - warcraft logs SSRF guard\n  ---\n  duration_ms: 0.582359\n  type: 'suite'\n  ...\n1..22\n# tests 60\n# suites 22\n# pass 60\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 1913.029073"
     },
-    "contracts": {
+    {
+      "name": "contracts",
       "command": "npm run test:contracts",
       "result": "PASS",
-      "output": "7 pass / 0 fail"
+      "exitCode": 0,
+      "durationMs": 400,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "log": "> keystone-command@1.0.1 test:contracts\n> node --experimental-strip-types --import ./scripts/register-alias.mjs --test tests/contracts/*.test.ts\n\nTAP version 13\n# Subtest: blizzard contracts\n    # Subtest: normalizes a profile summary\n    ok 1 - normalizes a profile summary\n      ---\n      duration_ms: 3.505215\n      type: 'test'\n      ...\n    # Subtest: allows a null guild\n    ok 2 - allows a null guild\n      ---\n      duration_ms: 0.247283\n      type: 'test'\n      ...\n    # Subtest: account profile optional characters\n    ok 3 - account profile optional characters\n      ---\n      duration_ms: 0.36794\n      type: 'test'\n      ...\n    1..3\nok 1 - blizzard contracts\n  ---\n  duration_ms: 5.124602\n  type: 'suite'\n  ...\n# Subtest: raiderio contracts\n    # Subtest: parses character payload\n    ok 1 - parses character payload\n      ---\n      duration_ms: 1.188275\n      type: 'test'\n      ...\n    # Subtest: missing optional runs\n    ok 2 - missing optional runs\n      ---\n      duration_ms: 0.15396\n      type: 'test'\n      ...\n    1..2\nok 2 - raiderio contracts\n  ---\n  duration_ms: 1.482218\n  type: 'suite'\n  ...\n# Subtest: warcraft logs contracts\n    # Subtest: reads dynamic rate limit fields\n    ok 1 - reads dynamic rate limit fields\n      ---\n      duration_ms: 0.214588\n      type: 'test'\n      ...\n    # Subtest: rejects arbitrary urls\n    ok 2 - rejects arbitrary urls\n      ---\n      duration_ms: 0.490751\n      type: 'test'\n      ...\n    1..2\nok 3 - warcraft logs contracts\n  ---\n  duration_ms: 0.933335\n  type: 'suite'\n  ...\n1..3\n# tests 7\n# suites 3\n# pass 7\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 258.246578"
     },
-    "integration": {
+    {
+      "name": "integration",
       "command": "npm run test:integration",
       "result": "PASS",
-      "output": "4 pass / 0 fail"
+      "exitCode": 0,
+      "durationMs": 669,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "log": "> keystone-command@1.0.1 test:integration\n> node --experimental-strip-types --import ./scripts/register-alias.mjs --test tests/integration/*.test.ts\n\nTAP version 13\n# Subtest: armory and mode integration\n    # Subtest: direct lookup without credentials does not return a demo character\n    ok 1 - direct lookup without credentials does not return a demo character\n      ---\n      duration_ms: 0.815451\n      type: 'test'\n      ...\n    # Subtest: live-to-degraded without a snapshot never injects demo\n    ok 2 - live-to-degraded without a snapshot never injects demo\n      ---\n      duration_ms: 1.91647\n      type: 'test'\n      ...\n    # Subtest: addon import round-trip and rejection\n    ok 3 - addon import round-trip and rejection\n      ---\n      duration_ms: 0.706989\n      type: 'test'\n      ...\n    1..3\nok 1 - armory and mode integration\n  ---\n  duration_ms: 4.595758\n  type: 'suite'\n  ...\n# Subtest: onboarding without credentials\n    # Subtest: armory lookup reports credentials missing instead of mixing demo data\n    ok 1 - armory lookup reports credentials missing instead of mixing demo data\n      ---\n      duration_ms: 0.911706\n      type: 'test'\n      ...\n    # Subtest: demo view never uses a live player name\n    ok 2 - demo view never uses a live player name\n      ---\n      duration_ms: 11.563607\n      type: 'test'\n      ...\n    # Subtest: malformed addon import is rejected\n    ok 3 - malformed addon import is rejected\n      ---\n      duration_ms: 0.320578\n      type: 'test'\n      ...\n    # Subtest: demo character stays internally consistent\n    ok 4 - demo character stays internally consistent\n      ---\n      duration_ms: 1.017549\n      type: 'test'\n      ...\n    1..4\nok 2 - onboarding without credentials\n  ---\n  duration_ms: 14.791972\n  type: 'suite'\n  ...\n1..2\n# tests 7\n# suites 2\n# pass 7\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 526.86975"
     },
-    "e2e": {
-      "command": "npm run test:e2e",
+    {
+      "name": "mode-isolation",
+      "command": "node --experimental-strip-types --import ./scripts/register-alias.mjs --test tests/unit/isolation.test.ts",
       "result": "PASS",
-      "output": "22 routes rendered with body text"
+      "exitCode": 0,
+      "durationMs": 323,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "log": "TAP version 13\n# Subtest: demo/live/degraded isolation\n    # Subtest: DEMO envelope contains the labeled synthetic character\n    ok 1 - DEMO envelope contains the labeled synthetic character\n      ---\n      duration_ms: 17.806699\n      type: 'test'\n      ...\n    # Subtest: LIVE without a snapshot does not contain demo sentinels\n    ok 2 - LIVE without a snapshot does not contain demo sentinels\n      ---\n      duration_ms: 0.65382\n      type: 'test'\n      ...\n    # Subtest: LIVE with a real snapshot does not contain demo sentinels\n    ok 3 - LIVE with a real snapshot does not contain demo sentinels\n      ---\n      duration_ms: 5.649025\n      type: 'test'\n      ...\n    # Subtest: DEGRADED without a snapshot does not fall back to demo\n    ok 4 - DEGRADED without a snapshot does not fall back to demo\n      ---\n      duration_ms: 0.768533\n      type: 'test'\n      ...\n    # Subtest: DEGRADED with a live snapshot stays sentinel-free\n    ok 5 - DEGRADED with a live snapshot stays sentinel-free\n      ---\n      duration_ms: 5.49429\n      type: 'test'\n      ...\n    # Subtest: ACTIVATION_REQUIRED and ERROR stay empty\n    ok 6 - ACTIVATION_REQUIRED and ERROR stay empty\n      ---\n      duration_ms: 1.067581\n      type: 'test'\n      ...\n    1..6\nok 1 - demo/live/degraded isolation\n  ---\n  duration_ms: 32.538895\n  type: 'suite'\n  ...\n1..1\n# tests 6\n# suites 1\n# pass 6\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 286.816241"
     },
-    "a11y": {
-      "command": "npm run test:a11y",
-      "result": "PASS",
-      "notes": "Playwright DOM checks (lang, h1, main, named controls, img alt) on 9 routes. @axe-core/playwright not installed; this is not an axe audit."
-    },
-    "build": {
-      "command": "npm run build",
-      "result": "PASS",
-      "notes": "Vite + Nitro Vercel preset. db:migrate skipped without DATABASE_URL."
-    },
-    "cleanDatabaseMigration": {
-      "command": "npm run db:migrate",
-      "result": "NOT_EXECUTED_EXTERNAL_CREDENTIAL_REQUIRED",
-      "notes": "DATABASE_URL unset. PGLite fallback applies migrations/ on boot. Neon apply is the production path."
-    },
-    "seasonValidate": {
+    {
+      "name": "season",
       "command": "npm run season:validate",
-      "result": "PASS"
+      "result": "PASS",
+      "exitCode": 0,
+      "durationMs": 153,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log": "> keystone-command@1.0.1 season:validate\n> node scripts/season-validate.mjs\n\nseason:validate PASS sha256:105154dc92d8e6b9816aad5713f8e78ef8c581aca5f98bb59912a7406b3faf22"
     },
-    "addonValidate": {
+    {
+      "name": "season-hash",
+      "command": "node --experimental-strip-types --import ./scripts/register-alias.mjs --test tests/unit/hash.test.ts",
+      "result": "PASS",
+      "exitCode": 0,
+      "durationMs": 208,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "log": "TAP version 13\n# Subtest: canonical season hash\n    # Subtest: matches the declared full SHA-256\n    ok 1 - matches the declared full SHA-256\n      ---\n      duration_ms: 3.587925\n      type: 'test'\n      ...\n    # Subtest: excludes contentHash from the canonical payload\n    ok 2 - excludes contentHash from the canonical payload\n      ---\n      duration_ms: 0.372091\n      type: 'test'\n      ...\n    # Subtest: fails on a prefix-only or mutated hash\n    ok 3 - fails on a prefix-only or mutated hash\n      ---\n      duration_ms: 1.067356\n      type: 'test'\n      ...\n    1..3\nok 1 - canonical season hash\n  ---\n  duration_ms: 7.212205\n  type: 'suite'\n  ...\n1..1\n# tests 3\n# suites 1\n# pass 3\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 168.110642"
+    },
+    {
+      "name": "addon-static",
       "command": "npm run addon:validate",
-      "result": "PASS"
+      "result": "PASS",
+      "exitCode": 0,
+      "durationMs": 177,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log": "> keystone-command@1.0.1 addon:validate\n> node scripts/addon-validate.mjs\n\naddon:validate PASS — static TOC/API scan and luaparse (not in-game runtime)"
     },
-    "addonPackage": {
+    {
+      "name": "addon-payload",
+      "command": "node --experimental-strip-types --import ./scripts/register-alias.mjs --test tests/unit/season.test.ts",
+      "result": "PASS",
+      "exitCode": 0,
+      "durationMs": 318,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "log": "TAP version 13\n# Subtest: season manifest\n    # Subtest: validates the checked-in midnight season 2 file\n    ok 1 - validates the checked-in midnight season 2 file\n      ---\n      duration_ms: 3.226238\n      type: 'test'\n      ...\n    # Subtest: orders milestones\n    ok 2 - orders milestones\n      ---\n      duration_ms: 0.488617\n      type: 'test'\n      ...\n    1..2\nok 1 - season manifest\n  ---\n  duration_ms: 4.513642\n  type: 'suite'\n  ...\n# Subtest: realm slug\n    # Subtest: handles unicode apostrophes\n    ok 1 - handles unicode apostrophes\n      ---\n      duration_ms: 0.318573\n      type: 'test'\n      ...\n    1..1\nok 2 - realm slug\n  ---\n  duration_ms: 0.424401\n  type: 'suite'\n  ...\n# Subtest: addon payload\n    # Subtest: round-trips checksum\n    ok 1 - round-trips checksum\n      ---\n      duration_ms: 0.773071\n      type: 'test'\n      ...\n    # Subtest: rejects lua\n    ok 2 - rejects lua\n      ---\n      duration_ms: 0.191213\n      type: 'test'\n      ...\n    # Subtest: rejects tamper\n    ok 3 - rejects tamper\n      ---\n      duration_ms: 0.226879\n      type: 'test'\n      ...\n    # Subtest: checksum is stable\n    ok 4 - checksum is stable\n      ---\n      duration_ms: 0.271511\n      type: 'test'\n      ...\n    1..4\nok 3 - addon payload\n  ---\n  duration_ms: 1.852078\n  type: 'suite'\n  ...\n# Subtest: engines\n    # Subtest: demo character is synthetic and consistent\n    ok 1 - demo character is synthetic and consistent\n      ---\n      duration_ms: 0.255492\n      type: 'test'\n      ...\n    # Subtest: gear engine ranks owned upgrades\n    ok 2 - gear engine ranks owned upgrades\n      ---\n      duration_ms: 1.499179\n      type: 'test'\n      ...\n    # Subtest: next key engine has seven labeled options\n    ok 3 - next key engine has seven labeled options\n      ---\n      duration_ms: 5.564864\n      type: 'test'\n      ...\n    # Subtest: reset countdown is non-negative\n    ok 4 - reset countdown is non-negative\n      ---\n      duration_ms: 0.240617\n      type: 'test'\n      ...\n    # Subtest: score components stay in range\n    ok 5 - score components stay in range\n      ---\n      duration_ms: 0.116821\n      type: 'test'\n      ...\n    1..5\nok 4 - engines\n  ---\n  duration_ms: 7.927644\n  type: 'suite'\n  ...\n# Subtest: warcraft logs SSRF guard\n    # Subtest: accepts report codes and urls only\n    ok 1 - accepts report codes and urls only\n      ---\n      duration_ms: 0.473542\n      type: 'test'\n      ...\n    1..1\nok 5 - warcraft logs SSRF guard\n  ---\n  duration_ms: 0.607147\n  type: 'suite'\n  ...\n1..5\n# tests 13\n# suites 5\n# pass 13\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 278.242798"
+    },
+    {
+      "name": "addon-package",
       "command": "npm run addon:package",
       "result": "PASS",
-      "artifact": "release/KeystoneCommandBridge.zip"
+      "exitCode": 0,
+      "durationMs": 177,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log": "> keystone-command@1.0.1 addon:package\n> node scripts/addon-package.mjs\n\naddon:package PASS /workspace/release/KeystoneCommandBridge.zip"
     },
-    "dependencyAudit": {
+    {
+      "name": "db-test-migrate",
+      "command": "npm run db:test-migrate",
+      "result": "PASS",
+      "exitCode": 0,
+      "durationMs": 2680,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log": "> keystone-command@1.0.1 db:test-migrate\n> node scripts/db-test-migrate.mjs\n\n[db:test-migrate] applied 0001_auth.sql\n[db:test-migrate] applied 0002_keystone.sql\n[db:test-migrate] applied 0003_oauth_states.sql\ndb:test-migrate PASS — 3 migration(s) applied to a disposable PGLite database"
+    },
+    {
+      "name": "production-database",
+      "command": "npm run db:migrate (DATABASE_URL)",
+      "result": "NOT_EXECUTED_EXTERNAL_CREDENTIAL_REQUIRED",
+      "durationMs": 0,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 1,
+      "log": "DATABASE_URL unset"
+    },
+    {
+      "name": "build",
+      "command": "npm run build",
+      "result": "PASS",
+      "exitCode": 0,
+      "durationMs": 4791,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log": "s/zustand.mjs                              6.71 kB │ gzip:   2.07 kB\n.vercel/output/functions/__server.func/_tanstack-start-manifest_v-BKhss8zI.mjs        6.78 kB │ gzip:   1.37 kB\n.vercel/output/functions/__server.func/_ssr/settings-DafUqvcH.mjs                     7.48 kB │ gzip:   1.55 kB\n.vercel/output/functions/__server.func/_ssr/app-DrWE4mT0.mjs                          7.68 kB │ gzip:   1.78 kB\n.vercel/output/functions/__server.func/_ssr/mythic-plus-BLqZ9kjo.mjs                  8.10 kB │ gzip:   2.11 kB\n.vercel/output/functions/__server.func/_ssr/pug-Bradgw88.mjs                          8.15 kB │ gzip:   2.06 kB\n.vercel/output/functions/__server.func/_ssr/routes-DnDJDcDx.mjs                       8.33 kB │ gzip:   2.40 kB\n.vercel/output/functions/__server.func/_ssr/adapter.server-M4AZemjh.mjs               9.30 kB │ gzip:   3.11 kB\n.vercel/output/functions/__server.func/_libs/lucide-react.mjs                        10.89 kB │ gzip:   2.82 kB\n.vercel/output/functions/__server.func/_ssr/app-CYhMBucr.mjs                         11.54 kB │ gzip:   3.36 kB\n.vercel/output/functions/__server.func/_ssr/gear-Bmqh2Xk7.mjs                        11.84 kB │ gzip:   2.80 kB\n.vercel/output/functions/__server.func/_libs/tanstack__history.mjs                   12.05 kB │ gzip:   3.46 kB\n.vercel/output/functions/__server.func/_libs/better-auth__memory-adapter.mjs         14.71 kB │ gzip:   4.12 kB\n.vercel/output/functions/__server.func/_libs/@better-auth/telemetry+[...].mjs        17.53 kB │ gzip:   4.91 kB\n.vercel/output/functions/__server.func/_libs/h3-v2+rou3.mjs                          17.58 kB │ gzip:   5.16 kB\n.vercel/output/functions/__server.func/_libs/react+tanstack__react-query.mjs         22.48 kB │ gzip:   5.81 kB\n.vercel/output/functions/__server.func/_libs/h3+rou3+srvx.mjs                        22.57 kB │ gzip:   6.12 kB\n.vercel/output/functions/__server.func/_libs/noble__hashes.mjs                       23.61 kB │ gzip:   7.86 kB\n.vercel/output/functions/__server.func/_ssr/fixture-CwEK9x71.mjs                     27.43 kB │ gzip:   7.64 kB\n.vercel/output/functions/__server.func/index.mjs                                     31.98 kB │ gzip:   9.91 kB\n.vercel/output/functions/__server.func/_ssr/client-CYzjHttr.mjs                      36.85 kB │ gzip:  11.55 kB\n.vercel/output/functions/__server.func/_libs/jose.mjs                                38.64 kB │ gzip:   8.60 kB\n.vercel/output/functions/__server.func/_ssr/use-command-view-CgW05NP1.mjs            40.75 kB │ gzip:  11.41 kB\n.vercel/output/functions/__server.func/_libs/noble__ciphers.mjs                      46.58 kB │ gzip:  14.45 kB\n.vercel/output/functions/__server.func/_libs/tanstack__query-core.mjs                64.24 kB │ gzip:  13.92 kB\n.vercel/output/functions/__server.func/_ssr/ssr.mjs                                  68.39 kB │ gzip:  17.85 kB\n.vercel/output/functions/__server.func/_libs/tailwind-merge.mjs                      88.13 kB │ gzip:  15.66 kB\n.vercel/output/functions/__server.func/_libs/@tanstack/router-core+[...].mjs        122.50 kB │ gzip:  25.83 kB\n.vercel/output/functions/__server.func/_libs/pg.mjs                                 148.64 kB │ gzip:  34.40 kB\n.vercel/output/functions/__server.func/_ssr/router-CcCEDKOW.mjs                     388.83 kB │ gzip:  93.47 kB\n.vercel/output/functions/__server.func/_libs/@better-auth/kysely-adapter+[...].mjs  473.01 kB │ gzip:  78.51 kB\n.vercel/output/functions/__server.func/_libs/@tanstack/react-router+[...].mjs       661.05 kB │ gzip: 138.73 kB\n.vercel/output/functions/__server.func/_libs/electric-sql__pglite.mjs               752.04 kB │ gzip: 153.30 kB\n.vercel/output/functions/__server.func/_libs/@better-auth/core+[...].mjs            763.01 kB │ gzip: 146.04 kB\n\n✓ built in 1.10s\nℹ Generated .vercel/output/nitro.json\n\n[nitro] ✔ You can preview this build using npx vite preview\n[nitro] ✔ You can deploy this build using npx nitro deploy --prebuilt\npglite-assets PASS — copied 6 WASM/data sidecars"
+    },
+    {
+      "name": "cold-start-1",
+      "command": "node scripts/cold-start.mjs 1",
+      "result": "PASS",
+      "exitCode": 0,
+      "durationMs": 1948,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log": "cold-start cycle 1 PASS — http://127.0.0.1:39161 version 1.0.1"
+    },
+    {
+      "name": "cold-start-2",
+      "command": "node scripts/cold-start.mjs 2",
+      "result": "PASS",
+      "exitCode": 0,
+      "durationMs": 1963,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log": "cold-start cycle 2 PASS — http://127.0.0.1:39839 version 1.0.1"
+    },
+    {
+      "name": "routes",
+      "command": "npm run test:routes",
+      "result": "PASS",
+      "exitCode": 0,
+      "durationMs": 18204,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log": "> keystone-command@1.0.1 test:routes\n> node scripts/routes.mjs\n\ntest:routes PASS — 22 routes rendered with heading"
+    },
+    {
+      "name": "e2e",
+      "command": "npm run test:e2e",
+      "result": "PASS",
+      "exitCode": 0,
+      "durationMs": 41172,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log": "> keystone-command@1.0.1 test:e2e\n> node scripts/e2e.mjs\n\ntest:e2e PASS — 40 behaviors covered, 0 failed"
+    },
+    {
+      "name": "a11y-structural",
+      "command": "npm run test:a11y:structural",
+      "result": "PASS",
+      "exitCode": 0,
+      "durationMs": 12339,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log": "> keystone-command@1.0.1 test:a11y:structural\n> node scripts/a11y-structural.mjs\n\ntest:a11y:structural PASS — 21 routes"
+    },
+    {
+      "name": "a11y-axe",
+      "command": "npm run test:a11y",
+      "result": "PASS",
+      "exitCode": 0,
+      "durationMs": 21164,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log": "> keystone-command@1.0.1 test:a11y\n> node scripts/a11y.mjs\n\ntest:a11y PASS — axe-core, 0 critical/serious on 21 routes"
+    },
+    {
+      "name": "visual",
+      "command": "npm run test:visual",
+      "result": "PASS",
+      "exitCode": 0,
+      "durationMs": 23448,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log": "> keystone-command@1.0.1 test:visual\n> node scripts/visual.mjs\n\ntest:visual PASS — 37 screenshots in release/evidence"
+    },
+    {
+      "name": "dependency-audit",
       "command": "npm audit --omit=dev",
       "result": "PASS",
-      "output": "0 vulnerabilities (info/low/moderate/high/critical)"
+      "exitCode": 0,
+      "durationMs": 677,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log": "found 0 vulnerabilities"
     },
-    "secretScan": {
+    {
+      "name": "secret-scan",
       "command": "npm run security:scan",
       "result": "PASS",
-      "notes": "Source walker plus 42 client bundles. No hardcoded provider secrets. No VITE_ provider secrets."
+      "exitCode": 0,
+      "durationMs": 187,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log": "> keystone-command@1.0.1 security:scan\n> node scripts/security-scan.mjs\n\nsecurity:scan PASS — scanned source and 44 client bundles"
     },
-    "devBrowserSmoke": {
-      "command": "node scripts/browser-smoke.mjs",
+    {
+      "name": "source-archive",
+      "command": "npm run release:package",
       "result": "PASS",
-      "artifact": "screenshots/app-builder-preview.json",
-      "notes": "Desktop and mobile 200, visible content, no console errors, no brand/auth warnings, no horizontal overflow."
+      "exitCode": 0,
+      "durationMs": 874,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log": "> keystone-command@1.0.1 release:package\n> node scripts/release-package.mjs\n\nrelease:package PASS /workspace/release/keystone-command-source.zip"
     },
-    "productionBrowserSmoke": {
-      "command": "npm run preview:restart && node scripts/browser-smoke.mjs http://127.0.0.1:8081/ /workspace/screenshots/app-builder-built.png --baseline /workspace/screenshots/app-builder-preview.json",
-      "result": "PASS",
-      "artifact": "screenshots/app-builder-built.json",
-      "notes": "divergesFromBaseline=false. PGLite WASM/data sidecars copied into the Nitro function bundle via scripts/pglite-assets.mjs."
+    {
+      "name": "lua-runtime",
+      "command": "lua -v",
+      "result": "NOT_EXECUTED_PLATFORM_UNSUPPORTED",
+      "durationMs": 0,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 1,
+      "log": "lua binary not present"
     }
-  }
+  ]
 }
